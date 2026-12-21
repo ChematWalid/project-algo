@@ -25,12 +25,17 @@ add_library(rsd_core
   src/greedy.cpp
   src/johnson.cpp
   src/brute_force.cpp
-  src/branch_and_bound.cpp)
+  src/branch_and_bound.cpp
+  src/file_reader.cpp
+  src/measurement.cpp)
 target_include_directories(rsd_core PUBLIC include)
 target_link_libraries(rsd_core PRIVATE nlohmann_json::nlohmann_json)
 
 add_executable(rsd_solver src/main.cpp src/console_output.cpp)
 target_link_libraries(rsd_solver PRIVATE rsd_core)
+
+add_executable(rsd_benchmark src/benchmark_main.cpp)
+target_link_libraries(rsd_benchmark PRIVATE rsd_core)
 
 enable_testing()
 add_executable(rsd_tests

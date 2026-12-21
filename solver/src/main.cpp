@@ -1,45 +1,12 @@
 #include <chrono>
 #include <exception>
-#include <fstream>
 #include <iostream>
-#include <sstream>
-#include <stdexcept>
 #include <string>
 
 #include "algorithms.h"
 #include "console_output.h"
+#include "file_reader.h"
 #include "instance_parser.h"
-
-namespace {
-
-std::string readFile(const std::string& path) {
-    std::ifstream file(path);
-    if (!file) {
-        throw std::runtime_error("Cannot open " + path);
-    }
-    std::ostringstream text;
-    text << file.rdbuf();
-    return text.str();
-}
-
-std::string algorithmNames() {
-    std::string names;
-    for (const auto& entry : algorithmsByName()) {
-        names += (names.empty() ? "" : "|") + entry.first;
-    }
-    return names;
-}
-
-Algorithm findAlgorithm(const std::string& name) {
-    const auto found = algorithmsByName().find(name);
-    if (found == algorithmsByName().end()) {
-        throw std::invalid_argument("Unknown algorithm \"" + name + "\" (use " +
-                                    algorithmNames() + ")");
-    }
-    return found->second;
-}
-
-}
 
 int main(int argc, char** argv) {
     if (argc != 3) {
