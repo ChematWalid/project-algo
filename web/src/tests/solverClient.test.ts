@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { SolverClient } from "@/solver/solverClient"
+import type { SolveRequest, WorkerRequest } from "@/solver/solverTypes"
+
+class SilentWorker {
+  static created = 0
+  static answer: ((request: WorkerRequest) => string) | null = null
+  onmessage: ((event: { data: unknown }) => void) | null = null
+  onerror: ((event: { message: string }) => void) | null = null
+  terminated = false
+
+  constructor() {
+    SilentWorker.created += 1
+  }
+
+  postMessage(request: WorkerRequest) {
+    const answer = SilentWorker.answer
+    if (answer) queueMicrotask(() => this.onmessage?.({ data: { id: request.id, json: answer(request) } }))
+  }
+
+  terminate() {
+    this.terminated = true
+  }
+}
+
+vi.stubGlobal("Worker", SilentWorker)
+
+const request: SolveRequest = { instanceJson: "{}", algorithm: "bnb", withTree: false }
+
+afterEach(() => {
+  SilentWorker.created = 0
+  SilentWorker.answer = null
+})
+
+describe("solver client", () => {
+  it("returns the worker's answer", async () => {
+    SilentWorker.answer = () => '{"ok":false,"error":"no services"}'
+    expect(await new SolverClient().solve(request, 1000)).toEqual({ status: "invalid", error: "no services" })
+  })
+
+  it("stops a run that passes the time limit and starts a fresh worker", async () => {
+    const outcome = await new SolverClient().solve(request, 5)
+    expect(outcome).toEqual({ status: "timeout" })
+    expect(SilentWorker.created).toBe(2)
+  })
+
+  it("cancels a running solve", async () => {
+    const client = new SolverClient()
+    const running = client.solve(request, 1000)
+    client.cancel()
+    expect(await running).toEqual({ status: "cancelled" })
+  })
+})
