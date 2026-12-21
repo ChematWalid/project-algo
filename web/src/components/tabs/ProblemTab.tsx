@@ -1,4 +1,4 @@
-import { ClausesCard } from "@/components/editor/ClausesCard"
+import { ClauseTabs } from "@/components/editor/ClauseTabs"
 import { ProblemToolbar } from "@/components/editor/ProblemToolbar"
 import { ServicesCard } from "@/components/editor/ServicesCard"
 import { useJsonDrop } from "@/components/editor/useJsonDrop"
@@ -22,10 +22,7 @@ export function ProblemTab({ problem, dispatch, onSolve }: ProblemTabProps) {
       <p className="sr-only" aria-live="polite">{drop.dragging ? m.load.dropHere : ""}</p>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
         <ServicesCard problem={problem} dispatch={dispatch} />
-        <div className="grid gap-6">
-          <ClausesCard kind="rules" problem={problem} dispatch={dispatch} />
-          <ClausesCard kind="wishes" problem={problem} dispatch={dispatch} />
-        </div>
+        <ClauseTabs problem={problem} dispatch={dispatch} />
       </div>
       <p className="text-center text-xs text-muted-foreground">{m.load.dropHint}</p>
     </div>

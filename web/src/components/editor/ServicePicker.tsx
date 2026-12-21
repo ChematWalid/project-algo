@@ -14,7 +14,7 @@ export function ServicePicker({ label, names, selected, joiner, emptyText, onCha
     <Select multiple value={selected} onValueChange={(value) => onChange(names.filter((name) => (value as string[]).includes(name)))}>
       <SelectTrigger aria-label={label} className="h-auto min-h-8 w-full justify-between">
         <SelectValue placeholder={emptyText} className="whitespace-normal">
-          {(value: string[]) => (value.length > 0 ? value.join(joiner) : <span className="text-muted-foreground">{emptyText}</span>)}
+          {(value: string[]) => (value.length > 0 ? value.join(joiner) : <span className="block truncate text-muted-foreground">{emptyText}</span>)}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>

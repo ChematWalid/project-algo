@@ -37,6 +37,7 @@ export const en = {
     jsonError: "This JSON can't be used.",
   },
   editor: {
+    clauses: "Rules and wishes",
     ifShort: "If",
     thenShort: "Then",
     solveCta: "Solve",

@@ -39,6 +39,7 @@ export const fr: Messages = {
     jsonError: "Ce JSON ne peut pas être utilisé.",
   },
   editor: {
+    clauses: "Règles et souhaits",
     ifShort: "Si",
     thenShort: "Alors",
     solveCta: "Résoudre",
