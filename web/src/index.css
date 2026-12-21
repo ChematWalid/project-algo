@@ -212,3 +212,9 @@
 [data-sonner-toaster] [data-sonner-toast] {
   font-family: var(--font-sans);
 }
+
+.react-flow__node.selected {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}

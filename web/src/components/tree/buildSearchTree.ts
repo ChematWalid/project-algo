@@ -25,6 +25,7 @@ export function buildSearchTree(tree: TreeNodeData[], text: TreeText) {
     position: positions[index],
     width: NODE_WIDTH,
     height: NODE_HEIGHT,
+    ariaLabel: [text.title(node), text.points(node.points), text.ceiling(node.ceiling), text.cost(node.cost), text.outcome(node.outcome)].join(", "),
     data: {
       title: text.title(node),
       cost: text.cost(node.cost),

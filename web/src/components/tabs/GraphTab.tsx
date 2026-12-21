@@ -7,8 +7,8 @@ import { ColumnNode } from "@/components/graph/ColumnNode"
 import { FlowCanvas } from "@/components/graph/FlowCanvas"
 import { ServiceNode } from "@/components/graph/ServiceNode"
 import { buildProblemGraph } from "@/components/graph/buildProblemGraph"
+import { graphText } from "@/components/graph/graphText"
 import type { Problem } from "@/domain/problem"
-import { describeClause } from "@/i18n/describeClause"
 import { useI18n } from "@/i18n/I18nProvider"
 import { format } from "@/i18n/locales"
 import type { RunRecord } from "@/solver/SolverProvider"
@@ -24,22 +24,15 @@ function enabledOf(lastRun: RunRecord | null, problemText: string): Set<string> 
 }
 
 export function GraphTab({ problem, problemText, lastRun }: GraphTabProps) {
-  const { m } = useI18n()
+  const { m, number } = useI18n()
   const enabled = useMemo(() => enabledOf(lastRun, problemText), [lastRun, problemText])
   const count = problem.services.length
   const graph = useMemo(
     () =>
       count > MAX_GRAPH_SERVICES
         ? null
-        : buildProblemGraph(problem, enabled, {
-            describe: (clause) => describeClause(m, clause),
-            columns: {
-              rule: { title: m.graph.ruleTitle, hint: m.graph.ruleHint },
-              service: { title: m.graph.serviceTitle, hint: m.graph.serviceHint },
-              wish: { title: m.graph.wishTitle, hint: m.graph.wishHint },
-            },
-          }),
-    [problem, enabled, m, count],
+        : buildProblemGraph(problem, enabled, graphText(m, number)),
+    [problem, enabled, m, number, count],
   )
 
   return (

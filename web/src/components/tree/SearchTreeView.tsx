@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useRef } from "react"
 
 import { FlowCanvas } from "@/components/graph/FlowCanvas"
 import { FollowNode } from "@/components/tree/FollowNode"
@@ -8,6 +8,7 @@ import { SearchNode } from "@/components/tree/SearchNode"
 import { TreeLegend } from "@/components/tree/TreeLegend"
 import { buildSearchTree, visibleUpTo } from "@/components/tree/buildSearchTree"
 import { usePlayback } from "@/components/tree/usePlayback"
+import { usePlaybackKeys } from "@/components/tree/usePlaybackKeys"
 import { useI18n } from "@/i18n/I18nProvider"
 import { format } from "@/i18n/locales"
 import type { TreeNodeData } from "@/solver/solverTypes"
@@ -42,11 +43,14 @@ export function SearchTreeView({ tree, serviceNames, budget }: SearchTreeViewPro
     [current],
   )
 
+  const region = useRef<HTMLDivElement>(null)
+  usePlaybackKeys(region, playback)
+
   return (
-    <div className="grid gap-3">
+    <div ref={region} role="group" aria-label={m.tree.title} aria-keyshortcuts="ArrowLeft ArrowRight Home End Space" className="grid gap-3">
       <PlaybackControls playback={playback} total={tree.length} />
       <CurrentNodePanel tree={tree} step={playback.step} title={titleOf(tree[playback.step - 1])} budget={budget} />
-      <FlowCanvas nodes={visible.nodes} edges={visible.edges} nodeTypes={NODE_TYPES} label={m.tree.title} className="h-[26rem] overflow-hidden sm:h-[36rem] rounded-lg border border-border">
+      <FlowCanvas nodes={visible.nodes} edges={visible.edges} nodeTypes={NODE_TYPES} label={m.tree.title} className="h-[26rem] overflow-hidden sm:h-[36rem] rounded-lg border border-border" arrowsMoveNodes={false} hint={m.tree.keys}>
         <FollowNode center={center} />
       </FlowCanvas>
       <TreeLegend />
