@@ -161,8 +161,10 @@ def plot_quality(rows):
     figure, (gap_axes, rate_axes) = plt.subplots(1, 2, figsize=(12, 5.5), dpi=150)
     figure.suptitle("Heuristics: quality of the answer", x=0.06, ha="left", fontsize=14,
                     color=TEXT, fontweight="bold")
-    figure.text(0.06, 0.905, "Left: only instances where an exact algorithm found the optimum "
-                "(all of them up to 40 services, 1 of 5 at 50). No answer counts as a 100% gap.", fontsize=10, color=SECONDARY_TEXT)
+    figure.text(0.06, 0.87, "Left: only instances where an exact algorithm found the optimum "
+                "(all of them up to 40 services, 1 of 5 at 50). No answer counts as a 100% gap.\n"
+                "Right: from 50 services, the exact algorithms (almost) never finished, so an instance with no answer "
+                "may simply have no valid configuration.", fontsize=10, color=SECONDARY_TEXT)
     style_axes(gap_axes, "Number of services", "Average gap to the optimum (%)")
     style_axes(rate_axes, "Number of services (log scale)", "Instances with an answer (%)")
     use_log_sizes(rate_axes)
@@ -172,7 +174,7 @@ def plot_quality(rows):
         draw_line(gap_axes, algorithm, mean_gap_percent(rows, algorithm, optimum))
         draw_line(rate_axes, algorithm, answer_rate_percent(rows, algorithm))
     gap_axes.legend(frameon=False, fontsize=9, labelcolor=TEXT, loc="upper left")
-    figure.tight_layout(rect=(0, 0, 0.97, 0.9))
+    figure.tight_layout(rect=(0, 0, 0.97, 0.86))
     figure.savefig(PLOTS / "4_quality.png", facecolor="white")
     plt.close(figure)
 
