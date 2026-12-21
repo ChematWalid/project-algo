@@ -11,10 +11,14 @@
             "id": "45b7dfcf7325b960",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "4 Analysis/Plotting.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "Plotting"
             }
           }
         ]
@@ -95,6 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
+                "file": "4 Analysis/Plotting.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -183,19 +188,25 @@
       "bases:Create new base": false
     }
   },
-  "active": "7b62d4de7f09164f",
+  "active": "45b7dfcf7325b960",
   "lastOpenFiles": [
+    "4 Analysis/Performance and Complexity.md",
+    "4 Analysis/plots/5_memory.png",
+    "4 Analysis/plots/4_quality.png",
+    "4 Analysis/plots/3_nodes.png",
+    "4 Analysis/plots/2_time_heuristics.png",
+    "4 Analysis/plots/1_time_exact.png",
+    "4 Analysis/plots",
+    "1 Input/Input.md",
     "Map.canvas",
     "Algorithm.md",
     "4 Analysis/Plotting.md",
-    "4 Analysis/Performance and Complexity.md",
     "3 Heuristics/Johnson.md",
     "3 Heuristics/Greedy.md",
     "2 Exact/Brute Force Recursive.md",
     "2 Exact/Brute Force Iterative.md",
     "2 Exact/Branch and Bound Johnson.md",
     "2 Exact/Branch And Bound.md",
-    "1 Input/Input.md",
     "Input.md",
     "4 Analysis",
     "3 Heuristics",
