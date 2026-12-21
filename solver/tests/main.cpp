@@ -7,6 +7,7 @@ int main() {
     testClauses();
     testParser();
     testSolvers();
+    testSearchTree();
     if (failureCount() > 0) {
         std::cerr << failureCount() << " checks failed\n";
         return 1;
