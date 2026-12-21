@@ -23,6 +23,7 @@ export function CompareTab({ problem, problemText, timeLimitSeconds, comparison,
   const { busy, run, stop } = useSolver()
   const serviceCount = problem.services.length
   const hasRuns = Object.keys(comparison).length > 0
+  const stale = Object.values(comparison).some((record) => record && record.problemText !== problemText)
 
   const runAll = async () => {
     onComparisonChange(() => ({}))
@@ -51,7 +52,8 @@ export function CompareTab({ problem, problemText, timeLimitSeconds, comparison,
       {!hasRuns && !busy ? (
         <EmptyState>{m.compare.empty}</EmptyState>
       ) : (
-        <div aria-busy={busy}>
+        <div aria-busy={busy} className="grid gap-3">
+          {stale && !busy && <p className="text-sm text-muted-foreground">{m.solve.stale}</p>}
           <ComparisonTable comparison={comparison} serviceCount={serviceCount} />
         </div>
       )}

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 import { MESSAGES, type Locale } from "@/i18n/locales"
 import type { Messages } from "@/i18n/messages/en"
+import { readSaved, save } from "@/lib/storage"
 
 const STORAGE_KEY = "rsd-locale"
 
@@ -15,7 +16,7 @@ type I18nValue = {
 const I18nContext = createContext<I18nValue | null>(null)
 
 function initialLocale(): Locale {
-  const saved = localStorage.getItem(STORAGE_KEY)
+  const saved = readSaved(STORAGE_KEY)
   if (saved === "fr" || saved === "en") return saved
   return navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en"
 }
@@ -24,7 +25,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>(initialLocale)
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, locale)
+    save(STORAGE_KEY, locale)
     document.documentElement.lang = locale
     document.title = MESSAGES[locale].app.title
   }, [locale])

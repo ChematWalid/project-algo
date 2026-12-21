@@ -9,11 +9,6 @@ export function usePlayback(total: number) {
   const [speedIndex, setSpeedIndex] = useState(DEFAULT_SPEED_INDEX)
 
   useEffect(() => {
-    setStep(1)
-    setPlaying(false)
-  }, [total])
-
-  useEffect(() => {
     if (!playing) return
     if (step >= total) {
       setPlaying(false)
