@@ -8,14 +8,14 @@ export type RunRecord = {
   algorithm: AlgorithmId
   outcome: SolveOutcome
   problemText: string
-  timeLimitSeconds: number
+  timeLimitSeconds: number | null
 }
 
 export type RunRequest = {
   algorithm: AlgorithmId
   problemText: string
   withTree: boolean
-  timeLimitSeconds: number
+  timeLimitSeconds: number | null
 }
 
 type SolverValue = {
@@ -34,7 +34,7 @@ export function SolverProvider({ children }: { children: ReactNode }) {
     client.current ??= new SolverClient()
     setBusy(true)
     try {
-      const outcome = await client.current.solve({ instanceJson: problemText, algorithm, withTree }, timeLimitSeconds * 1000)
+      const outcome = await client.current.solve({ instanceJson: problemText, algorithm, withTree }, timeLimitSeconds === null ? null : timeLimitSeconds * 1000)
       return { algorithm, outcome, problemText, timeLimitSeconds }
     } finally {
       setBusy(false)

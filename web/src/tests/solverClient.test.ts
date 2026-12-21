@@ -52,3 +52,21 @@ describe("solver client", () => {
     expect(await running).toEqual({ status: "cancelled" })
   })
 })
+
+describe("solver client without a time limit", () => {
+  it("waits for the answer however long it takes", async () => {
+    vi.useFakeTimers()
+    SilentWorker.answer = null
+    const client = new SolverClient()
+    let settled = false
+    const running = client.solve(request, null).then((outcome) => {
+      settled = true
+      return outcome
+    })
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(settled).toBe(false)
+    vi.useRealTimers()
+    client.cancel()
+    expect(await running).toEqual({ status: "cancelled" })
+  })
+})

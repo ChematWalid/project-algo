@@ -15,16 +15,15 @@ type TreeTabProps = {
   problemText: string
   treeRun: RunRecord | null
   onTreeRun: (record: RunRecord) => void
-  timeLimitSeconds: number
 }
 
-export function TreeTab({ problem, problemText, treeRun, onTreeRun, timeLimitSeconds }: TreeTabProps) {
+export function TreeTab({ problem, problemText, treeRun, onTreeRun }: TreeTabProps) {
   const { m } = useI18n()
   const { busy, run } = useSolver()
   const [algorithm, setAlgorithm] = useState<AlgorithmId>("bnb")
   const count = problem.services.length
   const tooLarge = count > MAX_DRAWN_TREE_SERVICES
-  const build = async () => onTreeRun(await run({ algorithm, problemText, withTree: true, timeLimitSeconds }))
+  const build = async () => onTreeRun(await run({ algorithm, problemText, withTree: true, timeLimitSeconds: null }))
 
   return (
     <SectionCard title={m.tree.title} description={m.tree.description}>

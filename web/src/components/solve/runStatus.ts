@@ -15,7 +15,7 @@ export function runStatus(m: Messages, record: RunRecord): RunStatus {
       if (outcome.answer.found) return { tone: exact ? "success" : "neutral", text: exact ? m.solve.optimal : m.solve.answer }
       return { tone: "warning", text: exact ? m.solve.noValidChoice : m.solve.gaveUp }
     case "timeout":
-      return { tone: "warning", text: format(m.solve.timeout, { count: record.timeLimitSeconds }) }
+      return { tone: "warning", text: format(m.solve.timeout, { count: record.timeLimitSeconds ?? 0 }) }
     case "cancelled":
       return { tone: "neutral", text: m.solve.cancelled }
     case "invalid":

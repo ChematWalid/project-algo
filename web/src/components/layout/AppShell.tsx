@@ -74,7 +74,7 @@ export function AppShell() {
           </TabsContent>
           <TabsContent value="tree" className="pt-4">
             <Suspense fallback={<TabFallback />}>
-              <TreeTab problem={problem} problemText={problemText} treeRun={treeRun} onTreeRun={setTreeRun} timeLimitSeconds={settings.timeLimitSeconds} />
+              <TreeTab problem={problem} problemText={problemText} treeRun={treeRun} onTreeRun={setTreeRun} />
             </Suspense>
           </TabsContent>
         </Tabs>

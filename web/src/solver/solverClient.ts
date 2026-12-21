@@ -9,7 +9,7 @@ import type {
 
 type Pending = {
   resolve: (outcome: SolveOutcome) => void
-  timer: ReturnType<typeof setTimeout>
+  timer: ReturnType<typeof setTimeout> | undefined
 }
 
 function createWorker(): Worker {
@@ -31,10 +31,10 @@ export class SolverClient {
     this.listen()
   }
 
-  solve(request: SolveRequest, timeLimitMs: number): Promise<SolveOutcome> {
+  solve(request: SolveRequest, timeLimitMs: number | null): Promise<SolveOutcome> {
     const id = this.nextId++
     return new Promise((resolve) => {
-      const timer = setTimeout(() => this.stopAll({ status: "timeout" }), timeLimitMs)
+      const timer = timeLimitMs === null ? undefined : setTimeout(() => this.stopAll({ status: "timeout" }), timeLimitMs)
       this.pending.set(id, { resolve, timer })
       const message: WorkerRequest = { ...request, id }
       this.worker.postMessage(message)
