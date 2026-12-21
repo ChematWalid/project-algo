@@ -1,0 +1,233 @@
+{
+  "nodes": [
+    {
+      "id": "gExact",
+      "type": "group",
+      "label": "Exact : always the best answer",
+      "x": -820,
+      "y": 0,
+      "width": 760,
+      "height": 720,
+      "color": "4"
+    },
+    {
+      "id": "gHeur",
+      "type": "group",
+      "label": "Heuristics : fast , not always the best",
+      "x": 40,
+      "y": 0,
+      "width": 760,
+      "height": 520,
+      "color": "6"
+    },
+    {
+      "id": "gAnalysis",
+      "type": "group",
+      "label": "Analysis",
+      "x": -820,
+      "y": 800,
+      "width": 1620,
+      "height": 280,
+      "color": "3"
+    },
+    {
+      "id": "algo",
+      "type": "file",
+      "file": "Algorithm.md",
+      "x": -140,
+      "y": -560,
+      "width": 300,
+      "height": 190,
+      "color": "5"
+    },
+    {
+      "id": "input",
+      "type": "file",
+      "file": "1 Input/Input.md",
+      "x": -140,
+      "y": -300,
+      "width": 300,
+      "height": 190
+    },
+    {
+      "id": "bfIter",
+      "type": "file",
+      "file": "2 Exact/Brute Force Iterative.md",
+      "x": -790,
+      "y": 40,
+      "width": 300,
+      "height": 190
+    },
+    {
+      "id": "bfRec",
+      "type": "file",
+      "file": "2 Exact/Brute Force Recursive.md",
+      "x": -400,
+      "y": 40,
+      "width": 300,
+      "height": 190
+    },
+    {
+      "id": "bnb",
+      "type": "file",
+      "file": "2 Exact/Branch And Bound.md",
+      "x": -400,
+      "y": 280,
+      "width": 300,
+      "height": 190
+    },
+    {
+      "id": "bnbJ",
+      "type": "file",
+      "file": "2 Exact/Branch and Bound Johnson.md",
+      "x": -400,
+      "y": 500,
+      "width": 300,
+      "height": 190
+    },
+    {
+      "id": "forced",
+      "type": "text",
+      "text": "Forced choices (propagation.cpp)\n\nif a rule has only ONE way left => apply it\n\nVPN ON => Firewall ON",
+      "x": 70,
+      "y": 40,
+      "width": 300,
+      "height": 190,
+      "color": "2"
+    },
+    {
+      "id": "greedy",
+      "type": "file",
+      "file": "3 Heuristics/Greedy.md",
+      "x": 70,
+      "y": 290,
+      "width": 300,
+      "height": 190
+    },
+    {
+      "id": "johnson",
+      "type": "file",
+      "file": "3 Heuristics/Johnson.md",
+      "x": 460,
+      "y": 290,
+      "width": 300,
+      "height": 190
+    },
+    {
+      "id": "perf",
+      "type": "file",
+      "file": "4 Analysis/Performance and Complexity.md",
+      "x": -790,
+      "y": 850,
+      "width": 300,
+      "height": 190
+    },
+    {
+      "id": "plot",
+      "type": "file",
+      "file": "4 Analysis/Plotting.md",
+      "x": -400,
+      "y": 850,
+      "width": 300,
+      "height": 190
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "algo",
+      "fromSide": "bottom",
+      "toNode": "input",
+      "toSide": "top",
+      "label": "1. read the instance"
+    },
+    {
+      "id": "e2",
+      "fromNode": "input",
+      "fromSide": "left",
+      "toNode": "gExact",
+      "toSide": "top",
+      "label": "2. solve exactly"
+    },
+    {
+      "id": "e3",
+      "fromNode": "input",
+      "fromSide": "right",
+      "toNode": "gHeur",
+      "toSide": "top",
+      "label": "2. or approximate"
+    },
+    {
+      "id": "e4",
+      "fromNode": "bfIter",
+      "fromSide": "right",
+      "toNode": "bfRec",
+      "toSide": "left",
+      "label": "same leaves , walked as a tree"
+    },
+    {
+      "id": "e5",
+      "fromNode": "bfRec",
+      "fromSide": "bottom",
+      "toNode": "bnb",
+      "toSide": "top",
+      "label": "+ budget , rule and bound checks"
+    },
+    {
+      "id": "e6",
+      "fromNode": "bnb",
+      "fromSide": "bottom",
+      "toNode": "bnbJ",
+      "toSide": "top",
+      "label": "same search , starts with a best"
+    },
+    {
+      "id": "e7",
+      "fromNode": "forced",
+      "fromSide": "bottom",
+      "toNode": "greedy",
+      "toSide": "top",
+      "label": "after each choice"
+    },
+    {
+      "id": "e8",
+      "fromNode": "forced",
+      "fromSide": "right",
+      "toNode": "johnson",
+      "toSide": "top",
+      "label": "when trying ON and OFF"
+    },
+    {
+      "id": "e9",
+      "fromNode": "greedy",
+      "fromSide": "right",
+      "toNode": "johnson",
+      "toSide": "left",
+      "label": "real cost + re-ranks every step"
+    },
+    {
+      "id": "e10",
+      "fromNode": "johnson",
+      "fromSide": "bottom",
+      "toNode": "bnbJ",
+      "toSide": "right",
+      "label": "its score = starting best"
+    },
+    {
+      "id": "e11",
+      "fromNode": "gExact",
+      "fromSide": "bottom",
+      "toNode": "gAnalysis",
+      "toSide": "top",
+      "label": "counters + time"
+    },
+    {
+      "id": "e12",
+      "fromNode": "gHeur",
+      "fromSide": "bottom",
+      "toNode": "gAnalysis",
+      "toSide": "top",
+      "label": "time + gap to the best"
+    }
+  ]
+}
