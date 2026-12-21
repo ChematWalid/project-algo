@@ -44,6 +44,7 @@ Json treeToJson(const SearchTree& tree) {
                          {"service", node.service},
                          {"enabled", node.enabled},
                          {"cost", node.cost},
+                         {"points", node.points},
                          {"ceiling", node.ceiling},
                          {"best", node.bestPoints},
                          {"outcome", outcomeName(node.outcome)}});

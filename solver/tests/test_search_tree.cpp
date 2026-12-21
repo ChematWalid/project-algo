@@ -36,6 +36,8 @@ void testTreeMatchesCounters() {
     check(countOutcome(tree, NodeOutcome::PrunedByRules) == 1, "tree marks 1 rule prune");
     check(countOutcome(tree, NodeOutcome::PrunedByBound) == 4, "tree marks 4 bound prunes");
     check(tree.front().ceiling == 25, "the root ceiling counts every wish");
+    check(tree.front().points == 0, "the root has no points yet");
+    check(tree[1].points == 0 && tree[2].points == 12, "enabling VPN secures its 12 points");
 }
 
 void testTreeFromJohnson() {

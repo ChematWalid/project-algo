@@ -63,6 +63,7 @@ private:
             treeNode.enabled = configuration_[decidedCount - 1] == Choice::Enabled;
         }
         treeNode.cost = cost;
+        treeNode.points = totalPoints(instance_, configuration_);
         treeNode.ceiling = highestReachablePoints(cost);
         treeNode.bestPoints = best_.found ? best_.points : -1;
         tree_->push_back(treeNode);

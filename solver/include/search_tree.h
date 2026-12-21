@@ -9,6 +9,7 @@ struct TreeNode {
     int service = -1;
     bool enabled = false;
     long long cost = 0;
+    long long points = 0;
     long long ceiling = 0;
     long long bestPoints = -1;
     NodeOutcome outcome = NodeOutcome::Explored;
