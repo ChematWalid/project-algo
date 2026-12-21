@@ -1,0 +1,31 @@
+{
+  "budget": 200,
+  "services": {
+    "Firewall": 60,
+    "VPN": 40,
+    "IDS": 70,
+    "Backup": 35,
+    "Antivirus": 25,
+    "Monitoring": 45,
+    "Cloud": 50,
+    "SSO": 30
+  },
+  "rules": [
+    { "if": ["VPN"], "then": ["Firewall"] },
+    { "if": ["IDS", "VPN"], "then": ["Monitoring"] },
+    { "then": ["Firewall", "Antivirus"] },
+    { "if": ["Antivirus", "IDS"] },
+    { "if": ["SSO"], "then": ["VPN", "Monitoring"] },
+    { "if": ["Cloud"], "then": ["Backup"], "formula": "Cloud -> Backup & SSO" },
+    { "if": ["Cloud"], "then": ["SSO"], "formula": "Cloud -> Backup & SSO" }
+  ],
+  "wishes": [
+    { "then": ["IDS"], "points": 10 },
+    { "then": ["Cloud"], "points": 7 },
+    { "then": ["Backup"], "points": 5 },
+    { "then": ["VPN", "SSO"], "points": 6 },
+    { "if": ["VPN"], "then": ["Monitoring"], "points": 4 },
+    { "if": ["Firewall", "Antivirus"], "points": 3 },
+    { "then": ["Antivirus"], "points": 4 }
+  ]
+}
