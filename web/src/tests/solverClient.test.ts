@@ -6,12 +6,14 @@ import type { SolveRequest, WorkerRequest } from "@/solver/solverTypes"
 class SilentWorker {
   static created = 0
   static answer: ((request: WorkerRequest) => string) | null = null
+  static loads = true
   onmessage: ((event: { data: unknown }) => void) | null = null
   onerror: ((event: { message: string }) => void) | null = null
   terminated = false
 
   constructor() {
     SilentWorker.created += 1
+    if (SilentWorker.loads) queueMicrotask(() => this.onmessage?.({ data: { ready: true } }))
   }
 
   postMessage(request: WorkerRequest) {
@@ -31,6 +33,7 @@ const request: SolveRequest = { instanceJson: "{}", algorithm: "bnb", withTree: 
 afterEach(() => {
   SilentWorker.created = 0
   SilentWorker.answer = null
+  SilentWorker.loads = true
 })
 
 describe("solver client", () => {
@@ -43,6 +46,16 @@ describe("solver client", () => {
     const outcome = await new SolverClient().solve(request, 5)
     expect(outcome).toEqual({ status: "timeout" })
     expect(SilentWorker.created).toBe(2)
+  })
+
+  it("starts the clock only once the solver has loaded", async () => {
+    SilentWorker.loads = false
+    const client = new SolverClient()
+    const running = client.solve(request, 5)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(SilentWorker.created).toBe(1)
+    client.cancel()
+    expect(await running).toEqual({ status: "cancelled" })
   })
 
   it("cancels a running solve", async () => {

@@ -3,6 +3,7 @@ import type {
   SolveRequest,
   SolverAnswer,
   SolverFailure,
+  WorkerAnswer,
   WorkerRequest,
   WorkerResponse,
 } from "@/solver/solverTypes"
@@ -16,7 +17,7 @@ function createWorker(): Worker {
   return new Worker(new URL("./solver.worker.ts", import.meta.url), { type: "module" })
 }
 
-function toOutcome(response: WorkerResponse): SolveOutcome {
+function toOutcome(response: WorkerAnswer): SolveOutcome {
   if ("crash" in response) return { status: "crashed", error: response.crash }
   const parsed = JSON.parse(response.json) as SolverAnswer | SolverFailure
   return parsed.ok ? { status: "done", answer: parsed } : { status: "invalid", error: parsed.error }
@@ -26,6 +27,8 @@ export class SolverClient {
   private worker = createWorker()
   private nextId = 1
   private pending = new Map<number, Pending>()
+  private ready: Promise<void> = Promise.resolve()
+  private markReady = () => {}
 
   constructor() {
     this.listen()
@@ -34,10 +37,11 @@ export class SolverClient {
   solve(request: SolveRequest, timeLimitMs: number | null): Promise<SolveOutcome> {
     const id = this.nextId++
     return new Promise((resolve) => {
-      const timer = timeLimitMs === null ? undefined : setTimeout(() => this.stopAll({ status: "timeout" }), timeLimitMs)
-      this.pending.set(id, { resolve, timer })
+      const pending: Pending = { resolve, timer: undefined }
+      this.pending.set(id, pending)
       const message: WorkerRequest = { ...request, id }
       this.worker.postMessage(message)
+      if (timeLimitMs !== null) void this.ready.then(() => this.startClock(id, pending, timeLimitMs))
     })
   }
 
@@ -45,8 +49,17 @@ export class SolverClient {
     this.stopAll({ status: "cancelled" })
   }
 
+  private startClock(id: number, pending: Pending, timeLimitMs: number) {
+    if (this.pending.get(id) !== pending) return
+    pending.timer = setTimeout(() => this.stopAll({ status: "timeout" }), timeLimitMs)
+  }
+
   private listen() {
-    this.worker.onmessage = (event: MessageEvent<WorkerResponse>) => this.finish(event.data.id, toOutcome(event.data))
+    this.ready = new Promise((resolve) => (this.markReady = resolve))
+    this.worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+      if ("ready" in event.data) this.markReady()
+      else this.finish(event.data.id, toOutcome(event.data))
+    }
     this.worker.onerror = (event) => this.stopAll({ status: "crashed", error: event.message })
   }
 

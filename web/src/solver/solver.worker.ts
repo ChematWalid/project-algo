@@ -3,6 +3,8 @@ import type { WorkerRequest, WorkerResponse } from "@/solver/solverTypes"
 
 const modulePromise = createSolverModule()
 
+void modulePromise.then(() => self.postMessage({ ready: true } satisfies WorkerResponse))
+
 function reply(response: WorkerResponse) {
   self.postMessage(response)
 }

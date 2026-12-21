@@ -47,4 +47,5 @@ export type SolveOutcome =
   | { status: "crashed"; error: string }
 
 export type WorkerRequest = SolveRequest & { id: number }
-export type WorkerResponse = { id: number; json: string } | { id: number; crash: string }
+export type WorkerAnswer = { id: number; json: string } | { id: number; crash: string }
+export type WorkerResponse = WorkerAnswer | { ready: true }
