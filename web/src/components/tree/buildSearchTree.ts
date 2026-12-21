@@ -1,0 +1,49 @@
+import type { Edge } from "@xyflow/react"
+
+import { layoutTree } from "@/components/tree/layoutTree"
+import type { SearchNodeType } from "@/components/tree/treeTypes"
+import type { NodeOutcome, TreeNodeData } from "@/solver/solverTypes"
+
+const NODE_WIDTH = 156
+const NODE_HEIGHT = 64
+const COLUMN_WIDTH = NODE_WIDTH + 16
+const ROW_HEIGHT = NODE_HEIGHT + 48
+
+export type TreeText = {
+  title: (node: TreeNodeData) => string
+  cost: (value: number) => string
+  ceiling: (value: number) => string
+  outcome: (outcome: NodeOutcome) => string
+}
+
+export function buildSearchTree(tree: TreeNodeData[], text: TreeText) {
+  const positions = layoutTree(tree, COLUMN_WIDTH, ROW_HEIGHT)
+  const nodes: SearchNodeType[] = tree.map((node, index) => ({
+    id: String(index),
+    type: "search",
+    position: positions[index],
+    width: NODE_WIDTH,
+    height: NODE_HEIGHT,
+    data: {
+      title: text.title(node),
+      cost: text.cost(node.cost),
+      ceiling: text.ceiling(node.ceiling),
+      outcome: node.outcome,
+      outcomeLabel: text.outcome(node.outcome),
+      current: false,
+    },
+  }))
+  const edges: Edge[] = tree.flatMap((node, index) =>
+    node.parent < 0 ? [] : [{ id: `${node.parent}-${index}`, source: String(node.parent), target: String(index), className: node.enabled ? "edge-on" : "edge-off" }],
+  )
+  return { nodes, edges }
+}
+
+export function visibleUpTo(laidOut: ReturnType<typeof buildSearchTree>, step: number) {
+  const nodes = laidOut.nodes.map((node, index) => ({
+    ...node,
+    hidden: index >= step,
+    data: index === step - 1 ? { ...node.data, current: true } : node.data,
+  }))
+  return { nodes, edges: laidOut.edges.map((edge) => ({ ...edge, hidden: Number(edge.target) >= step })) }
+}
