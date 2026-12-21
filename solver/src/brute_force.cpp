@@ -10,67 +10,77 @@ namespace {
 
 constexpr std::size_t kMaxServices = 30;
 
-void checkSize(const Instance& instance) {
-    if (instance.services.size() > kMaxServices) {
-        throw std::invalid_argument("Brute force is limited to " + std::to_string(kMaxServices) +
-                                    " services");
+class BruteForce {
+public:
+    explicit BruteForce(const Instance& instance)
+        : instance_(instance),
+          configuration_(instance.services.size(), Choice::Undecided) { //start with every service Undecided
+        if (instance.services.size() > kMaxServices) {
+            throw std::invalid_argument("Brute force is limited to " +
+                                        std::to_string(kMaxServices) + " services");
+        }
     }
-}
 
-void keepIfBetter(const Instance& instance, const Configuration& configuration, Result& best) {
-    if (!isValid(instance, configuration)) { //skip THIS configuration if it breaks a rule or goes over budget
-        return;
+    Result solveWithLoop() {
+        const unsigned long long configurationCount = 1ULL << configuration_.size(); //2^serviceCount
+        for (unsigned long long bits = 0; bits < configurationCount; ++bits) { //each number is one configuration, its bits are the services (on or off)
+            ++best_.counters.visited;
+            setConfigurationFromBits(bits); //convert from bits to configuration
+            keepIfBetter(); //verify if it satisfies , is the new best
+        }
+        return best_;
     }
-    const long long points = totalPoints(instance, configuration);
-    if (!best.found || points > best.points) { //first valid configuration, or strictly better than the current best
-        best.found = true;
-        best.configuration = configuration;
-        best.points = points;
-        best.cost = totalCost(instance, configuration);
-    }
-}
 
-Configuration configurationFromBits(unsigned long long bits, std::size_t serviceCount) {
-    Configuration configuration(serviceCount);
-    for (std::size_t i = 0; i < serviceCount; ++i) {
-        configuration[i] = ((bits >> i) & 1) != 0 ? Choice::Enabled : Choice::Disabled;
+    Result solveRecursively() {
+        search(0); //start the recursion at the root, 0 services decided
+        return best_;
     }
-    return configuration;
-}
 
-void tryAllChoices(const Instance& instance, std::size_t decidedCount,
-                   Configuration& configuration, Result& best) {
-    ++best.counters.visited; //for stats
-    if (decidedCount == configuration.size()) {
-        keepIfBetter(instance, configuration, best);
-        return;
+private:
+    void setConfigurationFromBits(unsigned long long bits) {
+        for (std::size_t i = 0; i < configuration_.size(); ++i) {
+            configuration_[i] = ((bits >> i) & 1) != 0 ? Choice::Enabled : Choice::Disabled;
+        }
     }
-    //try left and right and increment to the next service to check (decidedCount)
-    configuration[decidedCount] = Choice::Enabled;
-    tryAllChoices(instance, decidedCount + 1, configuration, best);
-    configuration[decidedCount] = Choice::Disabled;
-    tryAllChoices(instance, decidedCount + 1, configuration, best);
-    configuration[decidedCount] = Choice::Undecided;
-}
+
+    void search(std::size_t decidedCount) {
+        ++best_.counters.visited; //for stats
+        if (decidedCount == configuration_.size()) {
+            keepIfBetter();
+            return;
+        }
+        //try left and right and increment to the next service to check (decidedCount)
+        configuration_[decidedCount] = Choice::Enabled;
+        search(decidedCount + 1);
+        configuration_[decidedCount] = Choice::Disabled;
+        search(decidedCount + 1);
+        configuration_[decidedCount] = Choice::Undecided;
+    }
+
+    void keepIfBetter() {
+        if (!isValid(instance_, configuration_)) { //skip THIS configuration if it breaks a rule or goes over budget
+            return;
+        }
+        const long long points = totalPoints(instance_, configuration_);
+        if (!best_.found || points > best_.points) { //first valid configuration, or strictly better than the current best
+            best_.found = true;
+            best_.configuration = configuration_;
+            best_.points = points;
+            best_.cost = totalCost(instance_, configuration_);
+        }
+    }
+
+    const Instance& instance_;
+    Configuration configuration_;
+    Result best_;
+};
 
 }
 
 Result solveBruteForce(const Instance& instance) {
-    checkSize(instance);
-    Result best;
-    const std::size_t serviceCount = instance.services.size();
-    const unsigned long long configurationCount = 1ULL << serviceCount; //2^serviceCount
-    for (unsigned long long bits = 0; bits < configurationCount; ++bits) { //each number is one configuration, its bits are the services (on or off)
-        ++best.counters.visited;
-        keepIfBetter(instance, configurationFromBits(bits, serviceCount), best); //convert from bits to configuration and verify if it satisfies , is the new best
-    }
-    return best;
+    return BruteForce(instance).solveWithLoop();
 }
 
 Result solveBruteForceRecursive(const Instance& instance) {
-    checkSize(instance);
-    Result best;
-    Configuration configuration(instance.services.size(), Choice::Undecided); //start with every service Undecided
-    tryAllChoices(instance, 0, configuration, best); //start the recursion at the root, 0 services decided
-    return best;
+    return BruteForce(instance).solveRecursively();
 }
