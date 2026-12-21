@@ -35,4 +35,18 @@ describe("problem reducer", () => {
   it("picks a free name for a new service", () => {
     expect(nextServiceName(workedExampleProblem())).toBe("S5")
   })
+
+  it("splits one rule into several in the same place", () => {
+    const problem = workedExampleProblem()
+    const [first] = problem.rules
+    const parts = [
+      { ifNames: ["VPN"], thenNames: ["Firewall"] },
+      { ifNames: ["IDS"], thenNames: ["Firewall"] },
+    ]
+    const next = problemReducer(problem, { type: "splitRule", id: first.id, parts })
+    expect(next.rules).toHaveLength(problem.rules.length + 1)
+    expect(next.rules[0]).toEqual({ id: first.id, ...parts[0] })
+    expect(next.rules[1]).toMatchObject(parts[1])
+    expect(next.rules[1].id).not.toBe(first.id)
+  })
 })

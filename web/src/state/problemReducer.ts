@@ -6,6 +6,7 @@ import {
   type Problem,
   type WishItem,
 } from "@/domain/problem"
+import type { ClauseSides } from "@/domain/clauseFormula"
 
 export type ProblemAction =
   | { type: "replace"; problem: Problem }
@@ -17,6 +18,7 @@ export type ProblemAction =
   | { type: "addClause"; kind: ClauseKind }
   | { type: "updateClause"; kind: ClauseKind; clause: ClauseItem | WishItem }
   | { type: "removeClause"; kind: ClauseKind; id: string }
+  | { type: "splitRule"; id: string; parts: ClauseSides[] }
 
 const DEFAULT_WISH_POINTS = 1
 
@@ -72,6 +74,13 @@ function removeClause(problem: Problem, kind: ClauseKind, id: string): Problem {
   return { ...problem, wishes: problem.wishes.filter((item) => item.id !== id) }
 }
 
+function splitRule(problem: Problem, id: string, parts: ClauseSides[]): Problem {
+  const rules = problem.rules.flatMap((rule) =>
+    rule.id === id ? parts.map((part, index) => ({ id: index === 0 ? id : createId(), ...part })) : [rule],
+  )
+  return { ...problem, rules }
+}
+
 export function problemReducer(problem: Problem, action: ProblemAction): Problem {
   switch (action.type) {
     case "replace":
@@ -86,6 +95,8 @@ export function problemReducer(problem: Problem, action: ProblemAction): Problem
       return { ...problem, services: problem.services.map((item) => (item.id === action.id ? { ...item, cost: action.cost } : item)) }
     case "removeService":
       return removeService(problem, action.id)
+    case "splitRule":
+      return splitRule(problem, action.id, action.parts)
     case "addClause":
       return addClause(problem, action.kind)
     case "updateClause":
