@@ -1,8 +1,9 @@
 import { Background, Controls, Panel, ReactFlow, type Edge, type Node, type NodeTypes } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 import { RotateCcwIcon } from "lucide-react"
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 
+import { CanvasKeys } from "@/components/graph/CanvasKeys"
 import { useDraggableNodes } from "@/components/graph/useDraggableNodes"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/i18n/I18nProvider"
@@ -22,6 +23,7 @@ type FlowCanvasProps<N extends Node> = {
 export function FlowCanvas<N extends Node>({ nodes, edges, nodeTypes, label, className, children, arrowsMoveNodes = true, hint }: FlowCanvasProps<N>) {
   const { m } = useI18n()
   const draggable = useDraggableNodes(nodes)
+  const region = useRef<HTMLElement>(null)
   const ariaLabels = {
     "controls.ariaLabel": m.graph.controls,
     "controls.zoomIn.ariaLabel": m.graph.zoomIn,
@@ -32,7 +34,7 @@ export function FlowCanvas<N extends Node>({ nodes, edges, nodeTypes, label, cla
     "node.a11yDescription.ariaLiveMessage": ({ direction }: { direction: string }) => format(m.graph.moved, { direction: m.graph.directions[direction as keyof typeof m.graph.directions] ?? direction }),
   }
   return (
-    <section aria-label={label} className={className ?? "h-[32rem] overflow-hidden rounded-lg border border-border"}>
+    <section ref={region} tabIndex={-1} aria-label={label} className={className ?? "h-[32rem] overflow-hidden rounded-lg border border-border outline-none focus-visible:ring-2 focus-visible:ring-ring"}>
       <ReactFlow
         nodes={draggable.nodes}
         edges={edges}
@@ -58,6 +60,7 @@ export function FlowCanvas<N extends Node>({ nodes, edges, nodeTypes, label, cla
             </Button>
           )}
         </Panel>
+        <CanvasKeys region={region} pans={arrowsMoveNodes} />
         {children}
       </ReactFlow>
     </section>

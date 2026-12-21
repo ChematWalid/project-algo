@@ -207,7 +207,7 @@ export const fr: Messages = {
     broken: "violée",
     earned: "obtenu",
     missed: "manqué",
-    dragHint: "Glissez une boîte, ou atteignez-la avec Tab, appuyez sur Entrée, puis utilisez les flèches",
+    dragHint: "Glissez une boîte, ou cliquez dessus ou atteignez-la avec Tab, puis utilisez les flèches (Maj = plus vite). Les flèches sur le fond déplacent la vue.",
     keyboardMove: "Appuyez sur Entrée pour sélectionner cette boîte, puis utilisez les flèches pour la déplacer. Maintenez Maj pour aller plus vite. Échap pour la relâcher.",
     keyboardFocus: "Utilisez Tab pour passer d'une boîte à l'autre.",
     moved: "Déplacée vers {direction}.",

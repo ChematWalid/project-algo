@@ -205,7 +205,7 @@ export const en = {
     broken: "broken",
     earned: "earned",
     missed: "missed",
-    dragHint: "Drag a box, or Tab to it, press Enter, then use the arrow keys",
+    dragHint: "Drag a box, or click or Tab to it, then use the arrow keys (Shift = faster). Arrows on the empty canvas move the view.",
     keyboardMove: "Press Enter to select this box, then use the arrow keys to move it. Hold Shift to move faster. Escape to let go.",
     keyboardFocus: "Use Tab to move between boxes.",
     moved: "Moved {direction}.",
