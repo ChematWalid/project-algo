@@ -32,7 +32,7 @@ this is the same solution as the [[Brute Force Recursive]] , but we added the ea
 if (decidedCount == configuration_.size())
 ```
 
-that means that either this is the FIRST maximum points that is possible , or that it's bigger than the current max , because if not , this would have triggered and exited
+that means that either this is the first VALID solution found (even with 0 points) , or that it's bigger than the current max , because if not , this would have triggered and exited
 
 
 ```cpp

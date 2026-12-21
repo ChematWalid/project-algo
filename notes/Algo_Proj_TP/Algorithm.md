@@ -18,7 +18,8 @@ As for branch and bound , it is the same recursive solution , but it stops early
 ---
 Branch And Bound Johnson
 ---
-
+It starts with the "best" that was got from Johnson , so it knows the max until now and can cut off (prune) any branches that are hopeless
+[[Branch and Bound Johnson]]
 
 ---
 
@@ -27,4 +28,10 @@ Heuristics
 ---
 Greedy
 ---
+Ranks the services ONCE by points ÷ cost , then decides them in that order (with forced choices) , never going back
 [[Greedy]]
+
+Johnson
+---
+Before EVERY decision , for each undecided service , it estimates the average points with it ON and with it OFF (pretending the rest is decided by coin flips , 1/2 each) , divides the gain by the extra cost (including what it forces) , and decides the service with the best deal
+[[Johnson]]

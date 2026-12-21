@@ -44,6 +44,8 @@ C2 = X3 OR X4
 C3 = X5 OR X1 
 C4 = NOT X2 OR X1
 
+(X1 is service 0 in the code , X2 is service 1 ...)
+
 Example with NOT : "VPN requires Firewall" = NOT VPN OR Firewall , this is why a Literal needs "enabled"
 
 F is only the rules (they all have to be satisfied) , the budget is a separate condition , and the wishes don't have to be satisfied , they just give points
@@ -62,6 +64,6 @@ We start a timer for the solve [[Performance and Complexity]]
 to use it for plotting and for performance metrics
 
 ---
-After starting the timer , we call the solve that changes based on the input of the user
-Branch and Bound
-Brute Force : Recursive and iterative
+After starting the timer , we call the solve that changes based on the input of the user (the second word of the command)
+Exact : Brute Force (recursive and iterative) , Branch and Bound , Branch and Bound Johnson (bnb-johnson)
+Heuristics : Greedy , Johnson

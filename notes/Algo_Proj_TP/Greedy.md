@@ -96,7 +96,7 @@ budget = 130 , rule : VPN requires Firewall (NOT VPN OR Firewall)
 
 | Turn | Service  | Choice                             | Forced by it    | Cost after |
 | ---- | -------- | ---------------------------------- | --------------- | ---------- |
-| 1    | VPN      | ON                                 | **Firewall ON** | 100        |
+| 1    | VPN      | ON                                 | Firewall ON | 100        |
 | 2    | Backup   | ON ? 100 + 35 = 135 > 130 , so OFF | nothing         | 100        |
 | 3    | IDS      | ON ? 100 + 70 = 170 > 130 , so OFF | nothing         | 100        |
 | 4    | Firewall | already decided , skip             | nothing         | 100        |
@@ -106,8 +106,12 @@ budget = 130 , rule : VPN requires Firewall (NOT VPN OR Firewall)
 |                            | Services ON    | Cost | Points |
 | -------------------------- | -------------- | ---- | ------ |
 | Greedy                     | VPN + Firewall | 100  | 12     |
-| Best ([[Branch And Bound]]) | IDS + Backup   | 105  | **13** |
+| Best ([[Branch And Bound]]) | IDS + Backup   | 105  | 13 |
 
 greedy got tricked because VPN looks cheap (40) , but it really costs 100 because it needs the Firewall , and the ranking doesn't know that
 
 so greedy is fast , but it doesn't always find the best solution , or even a solution
+
+---
+
+Greedy made two mistakes: it thought VPN costs 40 when it really costs 100, and it ranked the services only once. [[Johnson]] fixes both.
