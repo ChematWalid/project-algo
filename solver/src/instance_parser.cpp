@@ -33,31 +33,31 @@ ServicePositions findPositions(const std::vector<Service>& services) {
 }
 
 std::vector<int> parseNames(const Json& object, const char* key, const ServicePositions& positions,
-                            const std::string& where) {
+                            const std::string& location) {
     std::vector<int> result;
     if (!object.contains(key)) {
         return result;
     }
-    for (const Json& item : requireList(object, key, where)) {
-        const std::string name = readText(item, where);
+    for (const Json& item : requireList(object, key, location)) {
+        const std::string name = readText(item, location);
         if (positions.count(name) == 0) {
-            throw std::runtime_error("unknown service \"" + name + "\" in " + where);
+            throw std::runtime_error("unknown service \"" + name + "\" in " + location);
         }
         result.push_back(positions.at(name));
     }
     return result;
 }
 
-Clause parseClause(const Json& object, const ServicePositions& positions, const std::string& where) {
+Clause parseClause(const Json& object, const ServicePositions& positions, const std::string& location) {
     Clause clause;
-    for (int service : parseNames(object, "if", positions, where)) {
+    for (int service : parseNames(object, "if", positions, location)) {
         clause.push_back({service, false});
     }
-    for (int service : parseNames(object, "then", positions, where)) {
+    for (int service : parseNames(object, "then", positions, location)) {
         clause.push_back({service, true});
     }
     if (clause.empty()) {
-        throw std::runtime_error(where + " names no service");
+        throw std::runtime_error(location + " names no service");
     }
     return clause;
 }
@@ -65,9 +65,9 @@ Clause parseClause(const Json& object, const ServicePositions& positions, const 
 std::vector<Clause> parseRules(const Json& rules, const ServicePositions& positions) {
     std::vector<Clause> result;
     for (const Json& rule : rules) {
-        const std::string where = "rule " + std::to_string(result.size() + 1);
-        checkObject(rule, {"if", "then"}, where);
-        result.push_back(parseClause(rule, positions, where));
+        const std::string location = "rule " + std::to_string(result.size() + 1);
+        checkObject(rule, {"if", "then"}, location);
+        result.push_back(parseClause(rule, positions, location));
     }
     return result;
 }
@@ -75,11 +75,11 @@ std::vector<Clause> parseRules(const Json& rules, const ServicePositions& positi
 std::vector<Wish> parseWishes(const Json& wishes, const ServicePositions& positions) {
     std::vector<Wish> result;
     for (const Json& wish : wishes) {
-        const std::string where = "wish " + std::to_string(result.size() + 1);
-        checkObject(wish, {"if", "then", "points"}, where);
-        const Clause clause = parseClause(wish, positions, where);
-        const long long points = readNumber(requireKey(wish, "points", where), 1,
-                                            "points of " + where);
+        const std::string location = "wish " + std::to_string(result.size() + 1);
+        checkObject(wish, {"if", "then", "points"}, location);
+        const Clause clause = parseClause(wish, positions, location);
+        const long long points = readNumber(requireKey(wish, "points", location), 1,
+                                            "points of " + location);
         result.push_back({clause, points});
     }
     return result;
@@ -88,16 +88,16 @@ std::vector<Wish> parseWishes(const Json& wishes, const ServicePositions& positi
 }
 
 Instance parseInstance(const std::string& jsonText) {
-    const std::string where = "the instance";
+    const std::string location = "the instance";
     const Json root = parseJsonWithoutRepeatedKeys(jsonText);
-    checkObject(root, {"budget", "services", "rules", "wishes"}, where);
+    checkObject(root, {"budget", "services", "rules", "wishes"}, location);
 
     Instance instance;
-    instance.budget = readNumber(requireKey(root, "budget", where), 0, "budget");
-    instance.services = parseServices(requireKey(root, "services", where));
+    instance.budget = readNumber(requireKey(root, "budget", location), 0, "budget");
+    instance.services = parseServices(requireKey(root, "services", location));
 
     const ServicePositions positions = findPositions(instance.services);
-    instance.rules = parseRules(requireList(root, "rules", where), positions);
-    instance.wishes = parseWishes(requireList(root, "wishes", where), positions);
+    instance.rules = parseRules(requireList(root, "rules", location), positions);
+    instance.wishes = parseWishes(requireList(root, "wishes", location), positions);
     return instance;
 }

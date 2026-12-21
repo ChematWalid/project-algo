@@ -34,34 +34,34 @@ Json parseJsonWithoutRepeatedKeys(const std::string& text) {
 }
 
 void checkObject(const Json& value, const std::set<std::string>& allowedKeys,
-                 const std::string& where) {
+                 const std::string& location) {
     if (!value.is_object()) {
-        throw std::runtime_error(where + " must be an object");
+        throw std::runtime_error(location + " must be an object");
     }
     for (const auto& item : value.items()) {
         if (allowedKeys.count(item.key()) == 0) {
-            throw std::runtime_error("unknown key \"" + item.key() + "\" in " + where);
+            throw std::runtime_error("unknown key \"" + item.key() + "\" in " + location);
         }
     }
 }
 
-const Json& requireKey(const Json& object, const char* key, const std::string& where) {
+const Json& requireKey(const Json& object, const char* key, const std::string& location) {
     if (!object.contains(key)) {
-        throw std::runtime_error("missing \"" + std::string(key) + "\" in " + where);
+        throw std::runtime_error("missing \"" + std::string(key) + "\" in " + location);
     }
     return object.at(key);
 }
 
-const Json& requireList(const Json& object, const char* key, const std::string& where) {
-    const Json& value = requireKey(object, key, where);
+const Json& requireList(const Json& object, const char* key, const std::string& location) {
+    const Json& value = requireKey(object, key, location);
     if (!value.is_array()) {
-        throw std::runtime_error("\"" + std::string(key) + "\" in " + where + " must be a list");
+        throw std::runtime_error("\"" + std::string(key) + "\" in " + location + " must be a list");
     }
     return value;
 }
 
-long long readNumber(const Json& value, long long minimum, const std::string& where) {
-    const std::string message = where + " must be a whole number from " +
+long long readNumber(const Json& value, long long minimum, const std::string& location) {
+    const std::string message = location + " must be a whole number from " +
                                 std::to_string(minimum) + " to " + std::to_string(kLargestAllowedNumber);
     const bool isNonNegativeInteger = value.is_number_unsigned();
     if (!isNonNegativeInteger || value.get<unsigned long long>() > kLargestAllowedNumber) {
@@ -74,9 +74,9 @@ long long readNumber(const Json& value, long long minimum, const std::string& wh
     return number;
 }
 
-std::string readText(const Json& value, const std::string& where) {
+std::string readText(const Json& value, const std::string& location) {
     if (!value.is_string()) {
-        throw std::runtime_error(where + " must contain only names");
+        throw std::runtime_error(location + " must contain only names");
     }
     return value.get<std::string>();
 }
