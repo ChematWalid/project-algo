@@ -1,29 +1,36 @@
-import type { Node, NodeChangeset, XYPosition } from "@xyflow/react"
-import { useMemo, useState } from "react"
+import type { Node, NodeChangeset } from "@xyflow/react"
+import { useState } from "react"
 
-export function useDraggableNodes<N extends Node>(nodes: N[]) {
-  const [moved, setMoved] = useState<Record<string, XYPosition>>({})
-  const [selected, setSelected] = useState<Set<string>>(new Set())
+function carryOver<N extends Node>(source: N[], shown: N[], movedIds: Set<string>): N[] {
+  const shownById = new Map(shown.map((node) => [node.id, node]))
+  return source.map((node) => {
+    const previous = shownById.get(node.id)
+    if (!previous) return node
+    const position = movedIds.has(node.id) ? previous.position : node.position
+    return { ...node, position, measured: previous.measured, selected: previous.selected }
+  })
+}
 
-  const placed = useMemo(
-    () => nodes.map((node) => ({ ...node, position: moved[node.id] ?? node.position, selected: selected.has(node.id) })),
-    [nodes, moved, selected],
-  )
+export function useDraggableNodes<N extends Node>(source: N[]) {
+  const [nodes, setNodes] = useState(source)
+  const [movedIds, setMovedIds] = useState<Set<string>>(new Set())
+  const [placedSource, setPlacedSource] = useState(source)
 
-  const onNodesChange = (changes: NodeChangeset<N>) => {
-    const positions = changes.getByType("position").flatMap((change) => (change.position ? [[change.id, change.position] as const] : []))
-    if (positions.length > 0) setMoved((current) => ({ ...current, ...Object.fromEntries(positions) }))
-    const selections = changes.getByType("select")
-    if (selections.length === 0) return
-    setSelected((current) => {
-      const next = new Set(current)
-      for (const change of selections) {
-        if (change.selected) next.add(change.id)
-        else next.delete(change.id)
-      }
-      return next
-    })
+  if (source !== placedSource) {
+    setPlacedSource(source)
+    setNodes(carryOver(source, nodes, movedIds))
   }
 
-  return { nodes: placed, onNodesChange, hasMoved: Object.keys(moved).length > 0, resetLayout: () => setMoved({}) }
+  const onNodesChange = (changes: NodeChangeset<N>) => {
+    setNodes((current) => changes.applyTo(current))
+    const movedNow = changes.getByType("position").map((change) => change.id)
+    if (movedNow.length > 0) setMovedIds((current) => new Set([...current, ...movedNow]))
+  }
+
+  const resetLayout = () => {
+    setMovedIds(new Set())
+    setNodes(carryOver(source, nodes, new Set()))
+  }
+
+  return { nodes, onNodesChange, hasMoved: movedIds.size > 0, resetLayout }
 }
