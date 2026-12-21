@@ -170,6 +170,10 @@ export const fr: Messages = {
     },
   },
   graph: {
+    controls: "Commandes de la carte",
+    zoomIn: "Zoom avant",
+    zoomOut: "Zoom arrière",
+    fitView: "Tout afficher dans le cadre",
     title: "Graphe du problème",
     description: "Les services et les règles qui les relient. Après résolution, les services activés sont mis en évidence.",
     empty: "Ajoutez des services pour voir le graphe.",

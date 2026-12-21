@@ -168,6 +168,10 @@ export const en = {
     },
   },
   graph: {
+    controls: "Map controls",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fitView: "Fit the whole map",
     title: "Problem graph",
     description: "Services and the rules between them. After solving, enabled services are highlighted.",
     empty: "Add services to see the graph.",
