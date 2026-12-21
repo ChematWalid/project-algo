@@ -9,6 +9,7 @@ const node = (parent: number, outcome: TreeNodeData["outcome"], ceiling = 0, bes
   service: parent < 0 ? -1 : 0,
   enabled: true,
   cost: 0,
+  points: 0,
   ceiling,
   best,
   outcome,

@@ -148,6 +148,7 @@ export const fr: Messages = {
     on: "{name} activé",
     off: "{name} désactivé",
     nodeCost: "coût {value}",
+    nodePoints: "{value} pts",
     nodeCeiling: "max {value}",
     bestSoFar: "Meilleure réponse",
     noBestYet: "aucune pour l'instant",
@@ -162,7 +163,7 @@ export const fr: Messages = {
       best: "Nouvelle meilleure réponse",
     },
     explain: {
-      explored: "Coût {cost}, au plus {ceiling} points atteignables. On continue.",
+      explored: "Coût {cost}, {points} points acquis, au plus {ceiling} atteignables. On continue.",
       budget: "Le coût {cost} dépasse le budget de {budget}. Coupé.",
       rule: "Une règle est déjà violée. Coupé.",
       bound: "Au plus {ceiling} points atteignables, pas plus que la meilleure ({best}). Coupé.",

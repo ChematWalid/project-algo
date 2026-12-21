@@ -11,6 +11,7 @@ export function CurrentNodePanel({ tree, step, title, budget }: CurrentNodePanel
   const best = bestUpTo(tree, step)
   const explanation = format(m.tree.explain[node.outcome], {
     cost: number(node.cost),
+    points: number(node.points),
     ceiling: number(node.ceiling),
     budget: number(budget),
     best: number(node.outcome === "best" ? node.ceiling : node.best),

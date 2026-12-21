@@ -146,6 +146,7 @@ export const en = {
     on: "{name} on",
     off: "{name} off",
     nodeCost: "cost {value}",
+    nodePoints: "{value} pts",
     nodeCeiling: "max {value}",
     bestSoFar: "Best so far",
     noBestYet: "none yet",
@@ -160,7 +161,7 @@ export const en = {
       best: "New best answer",
     },
     explain: {
-      explored: "Cost {cost}, at most {ceiling} points reachable. Keep going.",
+      explored: "Cost {cost}, {points} points so far, at most {ceiling} reachable. Keep going.",
       budget: "Cost {cost} is over the budget of {budget}. Cut.",
       rule: "A rule is already broken. Cut.",
       bound: "At most {ceiling} points reachable, not more than the best ({best}). Cut.",

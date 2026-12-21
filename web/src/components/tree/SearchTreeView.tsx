@@ -29,6 +29,7 @@ export function SearchTreeView({ tree, serviceNames, budget }: SearchTreeViewPro
       buildSearchTree(tree, {
         title: titleOf,
         cost: (value) => format(m.tree.nodeCost, { value: number(value) }),
+        points: (value) => format(m.tree.nodePoints, { value: number(value) }),
         ceiling: (value) => format(m.tree.nodeCeiling, { value: number(value) }),
         outcome: (outcome) => m.tree.outcome[outcome],
       }),

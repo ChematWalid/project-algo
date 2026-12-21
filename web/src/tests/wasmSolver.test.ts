@@ -19,6 +19,7 @@ describe("WebAssembly solver", async () => {
     if (!answer.ok) throw new Error(answer.error)
     expect(answer.tree).toHaveLength(17)
     expect(answer.tree.filter((node) => node.outcome === "bound")).toHaveLength(4)
+    expect(answer.tree.filter((node) => node.outcome === "best").map((node) => node.points)).toEqual([12, 13])
   })
 
   it("lets greedy miss the optimum", () => {

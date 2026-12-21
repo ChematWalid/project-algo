@@ -5,13 +5,14 @@ import type { SearchNodeType } from "@/components/tree/treeTypes"
 import type { NodeOutcome, TreeNodeData } from "@/solver/solverTypes"
 
 const NODE_WIDTH = 156
-const NODE_HEIGHT = 64
+const NODE_HEIGHT = 76
 const COLUMN_WIDTH = NODE_WIDTH + 16
 const ROW_HEIGHT = NODE_HEIGHT + 48
 
 export type TreeText = {
   title: (node: TreeNodeData) => string
   cost: (value: number) => string
+  points: (value: number) => string
   ceiling: (value: number) => string
   outcome: (outcome: NodeOutcome) => string
 }
@@ -27,6 +28,7 @@ export function buildSearchTree(tree: TreeNodeData[], text: TreeText) {
     data: {
       title: text.title(node),
       cost: text.cost(node.cost),
+      points: text.points(node.points),
       ceiling: text.ceiling(node.ceiling),
       outcome: node.outcome,
       outcomeLabel: text.outcome(node.outcome),

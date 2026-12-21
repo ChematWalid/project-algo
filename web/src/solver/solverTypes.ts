@@ -7,6 +7,7 @@ export type TreeNodeData = {
   service: number
   enabled: boolean
   cost: number
+  points: number
   ceiling: number
   best: number
   outcome: NodeOutcome
