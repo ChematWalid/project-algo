@@ -1,9 +1,12 @@
 import { Trash2Icon } from "lucide-react"
+import { toast } from "sonner"
 
-import { ServicePicker } from "@/components/editor/ServicePicker"
-import { WholeNumberInput } from "@/components/editor/WholeNumberInput"
+import { ClausePickers, SIDE_LABEL } from "@/components/editor/ClausePickers"
+import { FormulaInput } from "@/components/editor/FormulaInput"
+import { WishPointsInput } from "@/components/editor/WishPointsInput"
 import { Button } from "@/components/ui/button"
-import type { ClauseItem, ClauseKind, WishItem } from "@/domain/problem"
+import type { ClauseSides } from "@/domain/clauseFormula"
+import type { ClauseInputMode, ClauseItem, ClauseKind, WishItem } from "@/domain/problem"
 import { describeClause } from "@/i18n/describeClause"
 import { useI18n } from "@/i18n/I18nProvider"
 import { format } from "@/i18n/locales"
@@ -14,18 +17,21 @@ type ClauseRowProps = {
   clause: ClauseItem | WishItem
   number: number
   serviceNames: string[]
+  mode: ClauseInputMode
   dispatch: (action: ProblemAction) => void
 }
-
-const SIDE_LABEL = "text-end text-xs font-medium text-muted-foreground uppercase sm:text-start"
 
 function isWish(clause: ClauseItem | WishItem): clause is WishItem {
   return "points" in clause
 }
 
-export function ClauseRow({ kind, clause, number, serviceNames, dispatch }: ClauseRowProps) {
+export function ClauseRow({ kind, clause, number, serviceNames, mode, dispatch }: ClauseRowProps) {
   const { m } = useI18n()
   const update = (changes: Partial<WishItem>) => dispatch({ type: "updateClause", kind, clause: { ...clause, ...changes } })
+  const splitRule = (parts: ClauseSides[]) => {
+    dispatch({ type: "splitRule", id: clause.id, parts })
+    toast.success(format(m.formula.splitDone, { count: parts.length }))
+  }
   const removeLabel = format(kind === "rules" ? m.editor.removeRule : m.editor.removeWish, { number })
 
   return (
@@ -39,32 +45,29 @@ export function ClauseRow({ kind, clause, number, serviceNames, dispatch }: Clau
           <Trash2Icon aria-hidden />
         </Button>
       </div>
-      <div className={`grid items-center gap-x-2 gap-y-2 ${isWish(clause) ? "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr_5.5rem]" : "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr]"}`}>
-        <span className={SIDE_LABEL} aria-hidden>{m.editor.ifShort}</span>
-        <ServicePicker
-          label={`${m.editor.ifLabel} · #${number}`}
-          names={serviceNames}
-          selected={clause.ifNames}
-          joiner={m.clause.and}
-          emptyText={m.editor.ifEmpty}
-          onChange={(ifNames) => update({ ifNames })}
-        />
-        <span className={SIDE_LABEL} aria-hidden>{m.editor.thenShort}</span>
-        <ServicePicker
-          label={`${m.editor.thenLabel} · #${number}`}
-          names={serviceNames}
-          selected={clause.thenNames}
-          joiner={m.clause.or}
-          emptyText={m.editor.thenEmpty}
-          onChange={(thenNames) => update({ thenNames })}
-        />
-        {isWish(clause) && (
-          <>
-            <span className={`${SIDE_LABEL} sm:hidden`} aria-hidden>{m.editor.points}</span>
-            <WholeNumberInput value={clause.points} aria-label={`${m.editor.points} · #${number}`} onCommit={(points) => update({ points })} className="font-mono" />
-          </>
-        )}
-      </div>
+      {mode === "formula" ? (
+        <div className={`grid items-start gap-2 ${isWish(clause) ? "grid-cols-[1fr_4.5rem] sm:grid-cols-[1fr_5.5rem]" : ""}`}>
+          <FormulaInput
+            clause={clause}
+            serviceNames={serviceNames}
+            canSplit={kind === "rules"}
+            label={`${m.formula.label} · #${number}`}
+            onChange={(sides) => update(sides)}
+            onSplit={splitRule}
+          />
+          {isWish(clause) && <WishPointsInput points={clause.points} number={number} onChange={(points) => update({ points })} />}
+        </div>
+      ) : (
+        <div className={`grid items-center gap-x-2 gap-y-2 ${isWish(clause) ? "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr_5.5rem]" : "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr]"}`}>
+          <ClausePickers clause={clause} number={number} serviceNames={serviceNames} update={update} />
+          {isWish(clause) && (
+            <>
+              <span className={`${SIDE_LABEL} sm:hidden`} aria-hidden>{m.editor.points}</span>
+              <WishPointsInput points={clause.points} number={number} onChange={(points) => update({ points })} />
+            </>
+          )}
+        </div>
+      )}
     </li>
   )
 }

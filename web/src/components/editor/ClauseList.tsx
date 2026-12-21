@@ -3,13 +3,13 @@ import { AddClauseButton } from "@/components/editor/AddClauseButton"
 import { ClauseRow } from "@/components/editor/ClauseRow"
 import { ShowMoreButton } from "@/components/editor/ShowMoreButton"
 import { useVisibleCount } from "@/components/editor/useVisibleCount"
-import type { ClauseKind, Problem } from "@/domain/problem"
+import type { ClauseInputMode, ClauseKind, Problem } from "@/domain/problem"
 import { useI18n } from "@/i18n/I18nProvider"
 import type { ProblemAction } from "@/state/problemReducer"
 
-type ClauseListProps = { kind: ClauseKind; problem: Problem; dispatch: (action: ProblemAction) => void }
+type ClauseListProps = { kind: ClauseKind; mode: ClauseInputMode; problem: Problem; dispatch: (action: ProblemAction) => void }
 
-export function ClauseList({ kind, problem, dispatch }: ClauseListProps) {
+export function ClauseList({ kind, mode, problem, dispatch }: ClauseListProps) {
   const { m } = useI18n()
   const clauses = kind === "rules" ? problem.rules : problem.wishes
   const { shown, hidden, showMore } = useVisibleCount(clauses.length)
@@ -26,7 +26,7 @@ export function ClauseList({ kind, problem, dispatch }: ClauseListProps) {
     <>
       <ul className="divide-y divide-border">
         {clauses.slice(0, shown).map((clause, index) => (
-          <ClauseRow key={clause.id} kind={kind} clause={clause} number={index + 1} serviceNames={serviceNames} dispatch={dispatch} />
+          <ClauseRow key={clause.id} kind={kind} clause={clause} number={index + 1} serviceNames={serviceNames} mode={mode} dispatch={dispatch} />
         ))}
       </ul>
       <ShowMoreButton hidden={hidden} onClick={showMore} />

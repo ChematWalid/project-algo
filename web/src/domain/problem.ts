@@ -10,6 +10,8 @@ export type ClauseItem = {
   thenNames: string[]
 }
 
+export type ClauseInputMode = "pickers" | "formula"
+
 export type WishItem = ClauseItem & {
   points: number
 }

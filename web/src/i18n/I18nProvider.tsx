@@ -6,7 +6,7 @@ import { readSaved, save } from "@/lib/storage"
 
 const STORAGE_KEY = "rsd-locale"
 
-type I18nValue = {
+export type I18nValue = {
   locale: Locale
   setLocale: (locale: Locale) => void
   m: Messages
