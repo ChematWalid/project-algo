@@ -65,5 +65,5 @@ to use it for plotting and for performance metrics
 
 ---
 After starting the timer , we call the solve that changes based on the input of the user (the second word of the command)
-Exact : Brute Force (recursive and iterative) , Branch and Bound , Branch and Bound Johnson (bnb-johnson)
+Exact : Brute Force ([[Brute Force Recursive]] and [[Brute Force Iterative]]) , [[Branch and Bound]] , [[Branch and Bound Johnson]] (bnb-johnson)
 Heuristics : [[Greedy]] , [[Johnson]]

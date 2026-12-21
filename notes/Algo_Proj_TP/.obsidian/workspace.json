@@ -4,137 +4,20 @@
     "type": "split",
     "children": [
       {
-        "id": "167c1ea1a7f4f177",
+        "id": "1bcdb16b7a21df8d",
         "type": "tabs",
         "children": [
           {
-            "id": "03a32fc1b4c80c54",
+            "id": "45b7dfcf7325b960",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Algorithm.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "Algorithm"
-            }
-          },
-          {
-            "id": "53712bd4c55b8d18",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Greedy.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Greedy"
-            }
-          },
-          {
-            "id": "2aab8d2abc75b427",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Johnson.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Johnson"
-            }
-          },
-          {
-            "id": "13d978c8340662e2",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Input.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Input"
-            }
-          },
-          {
-            "id": "eb540d4c8aa4e677",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Branch And Bound.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Branch And Bound"
-            }
-          },
-          {
-            "id": "cca3ebc813c12658",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Brute Force Recursive.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Brute Force Recursive"
-            }
-          },
-          {
-            "id": "801f0be5d883c26e",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Brute Force Iterative.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Brute Force Iterative"
-            }
-          },
-          {
-            "id": "1219710a5de341e0",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Input.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Input"
-            }
-          },
-          {
-            "id": "f7ea1919b5792479",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Performance and Complexity.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Performance and Complexity"
+              "title": "New tab"
             }
           }
-        ],
-        "currentTab": 3
+        ]
       }
     ],
     "direction": "vertical"
@@ -300,14 +183,28 @@
       "bases:Create new base": false
     }
   },
-  "active": "13d978c8340662e2",
+  "active": "7b62d4de7f09164f",
   "lastOpenFiles": [
+    "Map.canvas",
     "Algorithm.md",
+    "4 Analysis/Plotting.md",
+    "4 Analysis/Performance and Complexity.md",
+    "3 Heuristics/Johnson.md",
+    "3 Heuristics/Greedy.md",
+    "2 Exact/Brute Force Recursive.md",
+    "2 Exact/Brute Force Iterative.md",
+    "2 Exact/Branch and Bound Johnson.md",
+    "2 Exact/Branch And Bound.md",
+    "1 Input/Input.md",
+    "Input.md",
+    "4 Analysis",
+    "3 Heuristics",
+    "2 Exact",
+    "1 Input",
     "Branch And Bound.md",
     "Branch and Bound Johnson.md",
     "Johnson.md",
     "Greedy.md",
-    "Input.md",
     "Performance and Complexity.md",
     "Brute Force Recursive.md",
     "Brute Force Iterative.md",
