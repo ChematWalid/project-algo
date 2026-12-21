@@ -10,6 +10,7 @@ const std::map<std::string, Algorithm>& algorithmsByName() {
         {"brute", solveBruteForce},
         {"brute-recursive", solveBruteForceRecursive},
         {"bnb", solveBranchAndBound},
+        {"bnb-johnson", solveBranchAndBoundFromJohnson},
         {"greedy", solveGreedy},
         {"johnson", solveJohnson},
     };

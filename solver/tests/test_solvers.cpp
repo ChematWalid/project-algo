@@ -44,6 +44,11 @@ void testWorkedExample() {
     check(exact.counters.prunedByBudget == 2, "B&B prunes 2 nodes by budget");
     check(exact.counters.prunedByRules == 1, "B&B prunes 1 node by rules");
     check(exact.counters.prunedByBound == 4, "B&B prunes 4 nodes by bound");
+
+    const Result improved = solveBranchAndBoundFromJohnson(instance);
+    check(improved.found && improved.points == 13 && improved.cost == 105,
+          "B&B from Johnson finds 13 points");
+    check(improved.counters.visited == 7, "B&B from Johnson visits 7 nodes");
 }
 
 int randomNumber(std::mt19937& random, int minimum, int maximum) {
@@ -125,18 +130,24 @@ void testRandomInstances() {
         const Result brute = solveBruteForce(instance);
         const Result recursive = solveBruteForceRecursive(instance);
         const Result exact = solveBranchAndBound(instance);
+        const Result improved = solveBranchAndBoundFromJohnson(instance);
         const std::string label = "random instance " + std::to_string(i);
         check(brute.found == recursive.found, label + ": same feasibility, recursive");
         check(brute.found == exact.found, label + ": same feasibility, B&B");
+        check(brute.found == improved.found, label + ": same feasibility, B&B from Johnson");
+        check(improved.counters.visited <= exact.counters.visited,
+              label + ": Johnson never adds nodes");
         checkHeuristic(instance, brute, solveGreedy(instance), label + ", greedy", greedyScore);
         checkHeuristic(instance, brute, solveJohnson(instance), label + ", Johnson",
                        johnsonScore);
-        if (brute.found && recursive.found && exact.found) {
+        if (brute.found && recursive.found && exact.found && improved.found) {
             ++solvable;
             check(brute.points == recursive.points, label + ": same optimum, recursive");
             check(brute.points == exact.points, label + ": same optimum, B&B");
             checkResultIsHonest(instance, recursive, label);
             checkResultIsHonest(instance, exact, label);
+            check(brute.points == improved.points, label + ": same optimum, B&B from Johnson");
+            checkResultIsHonest(instance, improved, label);
         }
     }
     check(solvable > 0 && solvable < kInstanceCount, "random instances cover both outcomes");

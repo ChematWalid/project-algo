@@ -3,13 +3,16 @@
 #include <cstddef>
 
 #include "evaluation.h"
+#include "johnson.h"
 
 namespace {
 
 class BranchAndBound {
 public:
-    explicit BranchAndBound(const Instance& instance)
-        : instance_(instance), configuration_(instance.services.size(), Choice::Undecided) {}
+    BranchAndBound(const Instance& instance, const Result& startingSolution)
+        : instance_(instance),
+          configuration_(instance.services.size(), Choice::Undecided),
+          best_(startingSolution) {}
 
     Result solve() {
         search(0, 0);
@@ -94,5 +97,10 @@ private:
 }
 
 Result solveBranchAndBound(const Instance& instance) {
-    return BranchAndBound(instance).solve();
+    const Result noSolutionYet;
+    return BranchAndBound(instance, noSolutionYet).solve();
+}
+
+Result solveBranchAndBoundFromJohnson(const Instance& instance) {
+    return BranchAndBound(instance, solveJohnson(instance)).solve();
 }
