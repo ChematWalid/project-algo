@@ -6,8 +6,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "branch_and_bound.h"
-#include "brute_force.h"
+#include "algorithms.h"
 #include "console_output.h"
 #include "instance_parser.h"
 
@@ -23,32 +22,37 @@ std::string readFile(const std::string& path) {
     return text.str();
 }
 
-Result solve(const std::string& algorithm, const Instance& instance) {
-    if (algorithm == "brute") {
-        return solveBruteForce(instance);
+std::string algorithmNames() {
+    std::string names;
+    for (const auto& entry : algorithmsByName()) {
+        names += (names.empty() ? "" : "|") + entry.first;
     }
-    if (algorithm == "brute-recursive") {
-        return solveBruteForceRecursive(instance);
+    return names;
+}
+
+Algorithm findAlgorithm(const std::string& name) {
+    const auto found = algorithmsByName().find(name);
+    if (found == algorithmsByName().end()) {
+        throw std::invalid_argument("Unknown algorithm \"" + name + "\" (use " +
+                                    algorithmNames() + ")");
     }
-    if (algorithm == "bnb") {
-        return solveBranchAndBound(instance);
-    }
-    throw std::invalid_argument("Unknown algorithm \"" + algorithm + "\" (use brute, brute-recursive or bnb)");
+    return found->second;
 }
 
 }
 
 int main(int argc, char** argv) {
     if (argc != 3) {
-        std::cerr << "Usage: " << argv[0] << " <instance.json> <brute|brute-recursive|bnb>\n";
+        std::cerr << "Usage: " << argv[0] << " <instance.json> <" << algorithmNames() << ">\n";
         return 2;
     }
     try {
+        const Algorithm solve = findAlgorithm(argv[2]);
         const Instance instance = parseInstance(readFile(argv[1]));
         printInstance(instance);
 
         const auto start = std::chrono::steady_clock::now();
-        const Result result = solve(argv[2], instance);
+        const Result result = solve(instance);
         const std::chrono::duration<double, std::milli> elapsed =
             std::chrono::steady_clock::now() - start;
 

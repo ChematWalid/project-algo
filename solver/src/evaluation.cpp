@@ -61,3 +61,21 @@ bool isValid(const Instance& instance, const Configuration& configuration) {
     }
     return totalCost(instance, configuration) <= instance.budget;
 }
+
+bool isComplete(const Configuration& configuration) {
+    for (Choice choice : configuration) {
+        if (choice == Choice::Undecided) {
+            return false;
+        }
+    }
+    return true;
+}
+
+Result makeResult(const Instance& instance, const Configuration& configuration) {
+    Result result;
+    result.found = true;
+    result.configuration = configuration;
+    result.points = totalPoints(instance, configuration);
+    result.cost = totalCost(instance, configuration);
+    return result;
+}

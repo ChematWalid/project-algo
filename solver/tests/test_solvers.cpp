@@ -6,7 +6,9 @@
 #include "brute_force.h"
 #include "check.h"
 #include "evaluation.h"
+#include "greedy.h"
 #include "instance_parser.h"
+#include "johnson.h"
 #include "tests.h"
 #include "worked_example.h"
 
@@ -27,6 +29,13 @@ void testWorkedExample() {
           "recursive brute force finds 13 points");
     check(recursive.configuration == optimum, "recursive brute force enables IDS and Backup");
     check(recursive.counters.visited == 31, "recursive brute force visits 31 nodes");
+
+    const Result greedy = solveGreedy(instance);
+    check(greedy.found && greedy.points == 12 && greedy.cost == 100, "greedy finds 12 points");
+
+    const Result johnson = solveJohnson(instance);
+    check(johnson.found && johnson.points == 13 && johnson.cost == 105,
+          "Johnson finds 13 points");
 
     const Result exact = solveBranchAndBound(instance);
     check(exact.found && exact.points == 13 && exact.cost == 105, "B&B finds 13 points");
@@ -82,10 +91,35 @@ void checkResultIsHonest(const Instance& instance, const Result& result,
     check(totalCost(instance, result.configuration) == result.cost, label + ": cost");
 }
 
-void testExactSolversAgree() {
+struct HeuristicScore {
+    int answers = 0;
+    int optimalAnswers = 0;
+};
+
+void checkHeuristic(const Instance& instance, const Result& optimum, const Result& heuristic,
+                    const std::string& label, HeuristicScore& score) {
+    if (!heuristic.found) {
+        return;
+    }
+    checkResultIsHonest(instance, heuristic, label);
+    check(optimum.found && heuristic.points <= optimum.points, label + ": not above optimum");
+    ++score.answers;
+    if (heuristic.points == optimum.points) {
+        ++score.optimalAnswers;
+    }
+}
+
+void printScore(const std::string& name, const HeuristicScore& score) {
+    std::cout << name << ": " << score.answers << " answers, " << score.optimalAnswers
+              << " optimal\n";
+}
+
+void testRandomInstances() {
     constexpr int kInstanceCount = 5000;
     std::mt19937 random(2026);
     int solvable = 0;
+    HeuristicScore greedyScore;
+    HeuristicScore johnsonScore;
     for (int i = 0; i < kInstanceCount; ++i) {
         const Instance instance = randomInstance(random);
         const Result brute = solveBruteForce(instance);
@@ -94,6 +128,9 @@ void testExactSolversAgree() {
         const std::string label = "random instance " + std::to_string(i);
         check(brute.found == recursive.found, label + ": same feasibility, recursive");
         check(brute.found == exact.found, label + ": same feasibility, B&B");
+        checkHeuristic(instance, brute, solveGreedy(instance), label + ", greedy", greedyScore);
+        checkHeuristic(instance, brute, solveJohnson(instance), label + ", Johnson",
+                       johnsonScore);
         if (brute.found && recursive.found && exact.found) {
             ++solvable;
             check(brute.points == recursive.points, label + ": same optimum, recursive");
@@ -105,11 +142,13 @@ void testExactSolversAgree() {
     check(solvable > 0 && solvable < kInstanceCount, "random instances cover both outcomes");
     std::cout << "Random instances: " << solvable << " of " << kInstanceCount
               << " have a valid configuration\n";
+    printScore("Greedy", greedyScore);
+    printScore("Johnson", johnsonScore);
 }
 
 }
 
 void testSolvers() {
     testWorkedExample();
-    testExactSolversAgree();
+    testRandomInstances();
 }

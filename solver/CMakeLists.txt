@@ -20,6 +20,10 @@ add_library(rsd_core
   src/clause_text.cpp
   src/json_reader.cpp
   src/instance_parser.cpp
+  src/propagation.cpp
+  src/algorithms.cpp
+  src/greedy.cpp
+  src/johnson.cpp
   src/brute_force.cpp
   src/branch_and_bound.cpp)
 target_include_directories(rsd_core PUBLIC include)
