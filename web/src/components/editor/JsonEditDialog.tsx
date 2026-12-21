@@ -33,7 +33,7 @@ export function JsonEditDialog({ problem, onApply }: JsonEditDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={openWith}>
-      <DialogTrigger render={<Button variant="outline" />}>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
         <BracesIcon aria-hidden />
         {m.load.editJson}
       </DialogTrigger>

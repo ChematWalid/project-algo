@@ -1,11 +1,13 @@
 import { PlusIcon } from "lucide-react"
 
 import { EmptyState } from "@/components/common/EmptyState"
+import { BudgetField } from "@/components/editor/BudgetField"
 import { SectionCard } from "@/components/common/SectionCard"
 import { ServiceRow } from "@/components/editor/ServiceRow"
 import { ShowMoreButton } from "@/components/editor/ShowMoreButton"
 import { useVisibleCount } from "@/components/editor/useVisibleCount"
 import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
 import type { Problem } from "@/domain/problem"
 import { useI18n } from "@/i18n/I18nProvider"
 import { nextServiceName, type ProblemAction } from "@/state/problemReducer"
@@ -25,6 +27,8 @@ export function ServicesCard({ problem, dispatch }: ServicesCardProps) {
 
   return (
     <SectionCard title={m.editor.services} description={m.editor.servicesDescription} action={problem.services.length > 0 && addButton}>
+      <BudgetField problem={problem} dispatch={dispatch} />
+      <Separator className="my-4" />
       {problem.services.length === 0 ? (
         <EmptyState action={addButton}>{m.editor.noServices}</EmptyState>
       ) : (

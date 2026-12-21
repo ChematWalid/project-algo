@@ -4,6 +4,7 @@ import { toast } from "sonner"
 
 import { downloadText } from "@/components/editor/downloadText"
 import { JsonEditDialog } from "@/components/editor/JsonEditDialog"
+import { RandomProblemDialog } from "@/components/editor/RandomProblemDialog"
 import { Button } from "@/components/ui/button"
 import { workedExampleProblem } from "@/domain/examples"
 import type { Problem } from "@/domain/problem"
@@ -20,16 +21,17 @@ export function LoadActions({ problem, onLoad, onFile }: LoadActionsProps) {
     toast.success(m.load.loadedExample)
   }
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button onClick={loadExample}>
+    <div role="toolbar" aria-label={m.load.title} className="flex flex-wrap items-center gap-1">
+      <Button variant="ghost" size="sm" onClick={loadExample}>
         <BookOpenIcon aria-hidden />
         {m.load.example}
       </Button>
-      <Button variant="outline" onClick={() => fileInput.current?.click()}>
+      <RandomProblemDialog onLoad={onLoad} />
+      <Button variant="ghost" size="sm" onClick={() => fileInput.current?.click()}>
         <UploadIcon aria-hidden />
         {m.load.upload}
       </Button>
-      <Button variant="outline" onClick={() => downloadText("problem.json", problemToText(problem))}>
+      <Button variant="ghost" size="sm" onClick={() => downloadText("problem.json", problemToText(problem))}>
         <DownloadIcon aria-hidden />
         {m.load.download}
       </Button>

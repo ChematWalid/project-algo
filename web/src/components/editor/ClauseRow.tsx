@@ -17,6 +17,8 @@ type ClauseRowProps = {
   dispatch: (action: ProblemAction) => void
 }
 
+const SIDE_LABEL = "text-end text-xs font-medium text-muted-foreground uppercase sm:text-start"
+
 function isWish(clause: ClauseItem | WishItem): clause is WishItem {
   return "points" in clause
 }
@@ -37,7 +39,8 @@ export function ClauseRow({ kind, clause, number, serviceNames, dispatch }: Clau
           <Trash2Icon aria-hidden />
         </Button>
       </div>
-      <div className={`grid gap-2 ${isWish(clause) ? "grid-cols-2 sm:grid-cols-[1fr_1fr_6rem]" : "grid-cols-2"}`}>
+      <div className={`grid items-center gap-x-2 gap-y-2 ${isWish(clause) ? "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr_5.5rem]" : "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr]"}`}>
+        <span className={SIDE_LABEL} aria-hidden>{m.editor.ifShort}</span>
         <ServicePicker
           label={`${m.editor.ifLabel} · #${number}`}
           names={serviceNames}
@@ -46,6 +49,7 @@ export function ClauseRow({ kind, clause, number, serviceNames, dispatch }: Clau
           emptyText={m.editor.ifEmpty}
           onChange={(ifNames) => update({ ifNames })}
         />
+        <span className={SIDE_LABEL} aria-hidden>{m.editor.thenShort}</span>
         <ServicePicker
           label={`${m.editor.thenLabel} · #${number}`}
           names={serviceNames}
@@ -55,7 +59,10 @@ export function ClauseRow({ kind, clause, number, serviceNames, dispatch }: Clau
           onChange={(thenNames) => update({ thenNames })}
         />
         {isWish(clause) && (
-          <WholeNumberInput value={clause.points} aria-label={`${m.editor.points} · #${number}`} onCommit={(points) => update({ points })} />
+          <>
+            <span className={`${SIDE_LABEL} sm:hidden`} aria-hidden>{m.editor.points}</span>
+            <WholeNumberInput value={clause.points} aria-label={`${m.editor.points} · #${number}`} onCommit={(points) => update({ points })} className="font-mono" />
+          </>
         )}
       </div>
     </li>

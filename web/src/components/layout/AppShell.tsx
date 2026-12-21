@@ -59,7 +59,7 @@ export function AppShell() {
             </TabsList>
           </div>
           <TabsContent value="problem" className="pt-4">
-            <ProblemTab problem={problem} dispatch={dispatch} />
+            <ProblemTab problem={problem} dispatch={dispatch} onSolve={() => openTab("solve")} />
           </TabsContent>
           <TabsContent value="graph" className="pt-4">
             <Suspense fallback={<TabFallback />}>

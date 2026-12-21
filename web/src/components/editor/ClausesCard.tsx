@@ -35,11 +35,6 @@ export function ClausesCard({ kind, problem, dispatch }: ClausesCardProps) {
         <EmptyState action={addButton}>{isRules ? m.editor.noRules : m.editor.noWishes}</EmptyState>
       ) : (
         <>
-          <div className={`grid gap-2 text-xs font-medium text-muted-foreground ${isRules ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-[1fr_1fr_6rem]"}`} aria-hidden>
-            <span>{m.editor.ifLabel}</span>
-            <span>{m.editor.thenLabel}</span>
-            {!isRules && <span className="max-sm:hidden">{m.editor.points}</span>}
-          </div>
           <ul className="divide-y divide-border">
             {clauses.slice(0, shown).map((clause, index) => (
               <ClauseRow key={clause.id} kind={kind} clause={clause} number={index + 1} serviceNames={serviceNames} dispatch={dispatch} />

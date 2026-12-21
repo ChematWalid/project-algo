@@ -34,9 +34,9 @@ export function RandomProblemForm({ onLoad }: { onLoad: (problem: Problem) => vo
         <Label htmlFor="random-seed">{m.load.seed}</Label>
         <WholeNumberInput id="random-seed" value={seed} onCommit={setSeed} className="w-24" />
       </div>
-      <Button type="submit" variant="outline">
+      <Button type="submit">
         <ShuffleIcon aria-hidden />
-        {m.load.random}
+        {m.load.generate}
       </Button>
     </form>
   )
