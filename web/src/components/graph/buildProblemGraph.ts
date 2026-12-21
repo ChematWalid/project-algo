@@ -1,69 +1,65 @@
-import { MarkerType, type Edge } from "@xyflow/react"
+import type { Edge } from "@xyflow/react"
 
-import type { ClauseNodeType, ProblemNode, ServiceNodeType } from "@/components/graph/graphTypes"
-import { layoutGraph } from "@/components/graph/layoutGraph"
+import { CLAUSE_SIZE, COLUMN_X, SERVICE_SIZE, serviceY, stackNearLinks } from "@/components/graph/columnLayout"
+import type { ClauseKind, ClauseNodeType, ColumnNodeType, ServiceNodeType } from "@/components/graph/graphTypes"
+import { isClauseMet } from "@/domain/clauseStatus"
 import type { ClauseItem, Problem, WishItem } from "@/domain/problem"
 
-export type GraphLabels = { requires: string; conflict: string; rule: (number: number) => string; wish: (number: number) => string }
-
-const SERVICE_SIZE = { width: 152, height: 60 }
-const CLAUSE_SIZE = { width: 104, height: 36 }
-const ARROW = { type: MarkerType.ArrowClosed, width: 16, height: 16 }
-
-function serviceId(name: string): string {
-  return `service:${name}`
+export type GraphText = {
+  describe: (clause: ClauseItem) => string
+  columns: Record<"rule" | "service" | "wish", { title: string; hint: string }>
 }
 
-function isSingleWish(wish: WishItem): boolean {
-  return wish.ifNames.length === 0 && wish.thenNames.length === 1
-}
+const serviceId = (name: string) => `service:${name}`
 
 function serviceNodes(problem: Problem, enabled: Set<string> | null): ServiceNodeType[] {
-  const wanted = new Map<string, number>()
-  for (const wish of problem.wishes.filter(isSingleWish)) wanted.set(wish.thenNames[0], (wanted.get(wish.thenNames[0]) ?? 0) + wish.points)
-  return problem.services.map((service) => ({
+  return problem.services.map((service, index) => ({
     id: serviceId(service.name),
     type: "service",
-    position: { x: 0, y: 0 },
-    data: { name: service.name, cost: service.cost, wantedPoints: wanted.get(service.name) ?? 0, enabled: enabled ? enabled.has(service.name) : null },
+    position: { x: COLUMN_X.service, y: serviceY(index) },
+    ...SERVICE_SIZE,
+    data: { name: service.name, cost: service.cost, enabled: enabled ? enabled.has(service.name) : null },
   }))
 }
 
-function directRuleEdge(rule: ClauseItem, index: number, labels: GraphLabels): Edge | null {
-  if (rule.ifNames.length === 1 && rule.thenNames.length === 1) {
-    return { id: `rule:${index}`, source: serviceId(rule.ifNames[0]), target: serviceId(rule.thenNames[0]), label: labels.requires, markerEnd: ARROW, className: "edge-requires" }
+function clauseGroup(kind: ClauseKind, clauses: (ClauseItem | WishItem)[], problem: Problem, enabled: Set<string> | null, text: GraphText) {
+  const rowOf = new Map(problem.services.map((service, index) => [service.name, serviceY(index)]))
+  const names = (clause: ClauseItem) => [...new Set([...clause.ifNames, ...clause.thenNames])].filter((name) => rowOf.has(name))
+  const ys = stackNearLinks(clauses.map((clause) => names(clause).map((name) => rowOf.get(name) ?? 0)))
+  const nodes: ClauseNodeType[] = clauses.map((clause, index) => ({
+    id: `${kind}:${clause.id}`,
+    type: "clause",
+    position: { x: COLUMN_X[kind], y: ys[index] },
+    ...CLAUSE_SIZE,
+    data: { kind, sentence: text.describe(clause), points: "points" in clause ? clause.points : null, met: enabled ? isClauseMet(clause, enabled) : null },
+  }))
+  const edges: Edge[] = clauses.flatMap((clause) =>
+    names(clause).map((name) => {
+      const clauseNode = `${kind}:${clause.id}`
+      const [source, target] = kind === "rule" ? [clauseNode, serviceId(name)] : [serviceId(name), clauseNode]
+      return { id: `${clauseNode}->${name}`, source, target, className: `edge-${kind}` }
+    }),
+  )
+  return { nodes, edges }
+}
+
+function columnNodes(text: GraphText): ColumnNodeType[] {
+  return (["rule", "service", "wish"] as const).map((kind) => ({
+    id: `column:${kind}`,
+    type: "column",
+    position: { x: COLUMN_X[kind], y: 0 },
+    draggable: false,
+    width: kind === "service" ? SERVICE_SIZE.width : CLAUSE_SIZE.width,
+    height: 40,
+    data: text.columns[kind],
+  }))
+}
+
+export function buildProblemGraph(problem: Problem, enabled: Set<string> | null, text: GraphText) {
+  const rules = clauseGroup("rule", problem.rules, problem, enabled, text)
+  const wishes = clauseGroup("wish", problem.wishes, problem, enabled, text)
+  return {
+    nodes: [...columnNodes(text), ...serviceNodes(problem, enabled), ...rules.nodes, ...wishes.nodes],
+    edges: [...rules.edges, ...wishes.edges],
   }
-  if (rule.ifNames.length === 2 && rule.thenNames.length === 0) {
-    return { id: `rule:${index}`, source: serviceId(rule.ifNames[0]), target: serviceId(rule.ifNames[1]), label: labels.conflict, className: "edge-conflict" }
-  }
-  return null
-}
-
-function clauseNode(id: string, label: string, kind: "rule" | "wish", points: number | null): ClauseNodeType {
-  return { id, type: "clause", position: { x: 0, y: 0 }, data: { label, kind, points } }
-}
-
-function clauseEdges(id: string, clause: ClauseItem, kind: "rule" | "wish"): Edge[] {
-  const fromIfs = clause.ifNames.map((name) => ({ id: `${id}:if:${name}`, source: serviceId(name), target: id, className: `edge-${kind}` }))
-  const toThens = clause.thenNames.map((name) => ({ id: `${id}:then:${name}`, source: id, target: serviceId(name), markerEnd: ARROW, className: `edge-${kind}` }))
-  return [...fromIfs, ...toThens]
-}
-
-export function buildProblemGraph(problem: Problem, enabled: Set<string> | null, labels: GraphLabels) {
-  const nodes: ProblemNode[] = serviceNodes(problem, enabled)
-  const edges: Edge[] = []
-  problem.rules.forEach((rule, index) => {
-    const direct = directRuleEdge(rule, index, labels)
-    if (direct) return edges.push(direct)
-    const id = `rule-node:${index}`
-    nodes.push(clauseNode(id, labels.rule(index + 1), "rule", null))
-    edges.push(...clauseEdges(id, rule, "rule"))
-  })
-  problem.wishes.forEach((wish, index) => {
-    if (isSingleWish(wish)) return
-    const id = `wish-node:${index}`
-    nodes.push(clauseNode(id, labels.wish(index + 1), "wish", wish.points))
-    edges.push(...clauseEdges(id, wish, "wish"))
-  })
-  return { nodes: layoutGraph(nodes, edges, (node) => (node.type === "service" ? SERVICE_SIZE : CLAUSE_SIZE)), edges }
 }

@@ -189,19 +189,14 @@
   font-family: var(--font-sans);
 }
 
-.react-flow__edge.edge-requires .react-flow__edge-path {
+.react-flow__edge.edge-rule .react-flow__edge-path {
   stroke: var(--foreground);
+  stroke-opacity: 0.55;
   stroke-width: 1.5;
-}
-
-.react-flow__edge.edge-conflict .react-flow__edge-path {
-  stroke: var(--destructive);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 4;
 }
 
 .react-flow__edge.edge-wish .react-flow__edge-path {
-  stroke-dasharray: 3 3;
+  stroke-dasharray: 4 4;
 }
 
 .react-flow__edge-text {
@@ -212,4 +207,8 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: 0.5rem;
+}
+
+[data-sonner-toaster] [data-sonner-toast] {
+  font-family: var(--font-sans);
 }

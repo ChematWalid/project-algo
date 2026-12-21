@@ -3,15 +3,17 @@ import { useMemo } from "react"
 import { EmptyState } from "@/components/common/EmptyState"
 import { SectionCard } from "@/components/common/SectionCard"
 import { ClauseNode } from "@/components/graph/ClauseNode"
+import { ColumnNode } from "@/components/graph/ColumnNode"
 import { FlowCanvas } from "@/components/graph/FlowCanvas"
 import { ServiceNode } from "@/components/graph/ServiceNode"
 import { buildProblemGraph } from "@/components/graph/buildProblemGraph"
 import type { Problem } from "@/domain/problem"
+import { describeClause } from "@/i18n/describeClause"
 import { useI18n } from "@/i18n/I18nProvider"
 import { format } from "@/i18n/locales"
 import type { RunRecord } from "@/solver/SolverProvider"
 
-const NODE_TYPES = { service: ServiceNode, clause: ClauseNode }
+const NODE_TYPES = { service: ServiceNode, clause: ClauseNode, column: ColumnNode }
 const MAX_GRAPH_SERVICES = 60
 
 type GraphTabProps = { problem: Problem; problemText: string; lastRun: RunRecord | null }
@@ -30,10 +32,12 @@ export function GraphTab({ problem, problemText, lastRun }: GraphTabProps) {
       count > MAX_GRAPH_SERVICES
         ? null
         : buildProblemGraph(problem, enabled, {
-            requires: m.graph.requires,
-            conflict: m.graph.conflict,
-            rule: (number) => format(m.graph.rule, { number }),
-            wish: (number) => format(m.graph.wish, { number }),
+            describe: (clause) => describeClause(m, clause),
+            columns: {
+              rule: { title: m.graph.ruleTitle, hint: m.graph.ruleHint },
+              service: { title: m.graph.serviceTitle, hint: m.graph.serviceHint },
+              wish: { title: m.graph.wishTitle, hint: m.graph.wishHint },
+            },
           }),
     [problem, enabled, m, count],
   )
@@ -45,7 +49,7 @@ export function GraphTab({ problem, problemText, lastRun }: GraphTabProps) {
       {graph && count > 0 && (
         <div className="grid gap-3">
           {enabled && lastRun && <p className="text-sm text-muted-foreground">{format(m.graph.lastAnswer, { algorithm: m.algorithms[lastRun.algorithm].name })}</p>}
-          <FlowCanvas nodes={graph.nodes} edges={graph.edges} nodeTypes={NODE_TYPES} label={m.graph.title} />
+          <FlowCanvas nodes={graph.nodes} edges={graph.edges} nodeTypes={NODE_TYPES} label={m.graph.title} className="h-[36rem] overflow-hidden rounded-lg border border-border" />
         </div>
       )}
     </SectionCard>
