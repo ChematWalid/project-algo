@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,array}
+\usepackage{pifont}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\definecolor{opt}{RGB}{255,224,178}
+\definecolor{bad}{RGB}{236,236,236}
+\lstset{basicstyle=\ttfamily\small,frame=single,framerule=0.3pt,rulecolor=\color{black!40},
+        backgroundcolor=\color{black!3},xleftmargin=0pt,breaklines=true,columns=fullflexible}
+
+\theoremstyle{plain}\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}\newtheorem{definition}{Definition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\en}{A}              % set of enabled services
+\newcommand{\cs}{c}              % cost function
+
+\title{\textbf{RSD\_C2 --- Secure Configuration under a Budget}\\[3pt]
+       \large Mathematical model (weighted partial Max-SAT)}
+\author{Algorithmique avanc\'ee et complexit\'e --- TP 2026--2027\\
+        Universit\'e Blida~1 --- Master RSD}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Real-world situation}
+An administrator chooses which security services and protections to enable on a site
+(firewall, VPN, IDS/IPS, two-factor authentication, cloud backup, SIEM logging, \dots).
+Each service \emph{costs} money and the total spent must stay within a \emph{budget}.
+Some choices are \emph{mandatory rules} (for instance ``the VPN needs a firewall'') and others
+are only \emph{wishes}, each worth a number of points when it is satisfied.
+The goal is to enable the set of services that earns the \textbf{most wish points}
+while \textbf{obeying every rule} and \textbf{never exceeding the budget}.
+
+\section{Data (input)}
+\begin{itemize}[leftmargin=1.4em]
+  \item A set of $n$ services $S=\{1,\dots,n\}$ (firewall, VPN, \dots).
+  \item A cost $\cs_i\in\N$ for every service $i\in S$, and a budget $B\in\N$.
+  \item A set $H$ of \textbf{hard clauses} (the mandatory rules).
+  \item A set $W$ of \textbf{weighted soft clauses} $(s_j,w_j)$, with weight $w_j\in\N^{*}$ (the wishes).
+\end{itemize}
+A \emph{clause} is a disjunction of \emph{literals}; a literal is $x_i$ or $\lnot x_i$ for a service~$i$.
+
+\section{Decision variables}
+For each service $i$ there is a Boolean variable
+\[
+x_i=\begin{cases}1 & \text{service $i$ is enabled},\\ 0 & \text{service $i$ is disabled.}\end{cases}
+\]
+A configuration is a vector $x=(x_1,\dots,x_n)\in\{0,1\}^n$, and $\en(x)=\{i\in S: x_i=1\}$ is the set of enabled
+services. For a set $F\subseteq S$ write $\cs(F)=\sum_{i\in F}\cs_i$.
+The literal $x_i$ is true under $x$ iff $x_i=1$; the literal $\lnot x_i$ is true iff $x_i=0$.
+A clause is \emph{satisfied} by $x$ if at least one of its literals is true, and we write
+$\sat_x(\kappa)\in\{0,1\}$ for ``clause $\kappa$ is satisfied by $x$''.
+
+\section{Constraints}
+\subsection{Mandatory rules (hard constraints)}
+Every clause $h\in H$ must be satisfied:
+\[
+\forall h\in H:\ \sat_x(h)=1 .
+\]
+Typical rules and their clauses (using the names FW, VPN, 2FA, SIEM, Telnet for the services):
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{3.6cm}p{4.6cm}@{}}
+\toprule
+Rule in words & Logical form & Clause \\
+\midrule
+The VPN requires the firewall & $\mathrm{VPN}\Rightarrow\mathrm{FW}$ & $(\lnot x_{\mathrm{VPN}}\lor x_{\mathrm{FW}})$\\
+The VPN requires 2FA & $\mathrm{VPN}\Rightarrow\mathrm{2FA}$ & $(\lnot x_{\mathrm{VPN}}\lor x_{\mathrm{2FA}})$\\
+Telnet is incompatible with the SIEM & $\lnot(\mathrm{Telnet}\land\mathrm{SIEM})$ & $(\lnot x_{\mathrm{Telnet}}\lor\lnot x_{\mathrm{SIEM}})$\\
+At least one of $A$, $B$ is required & $A\lor B$ & $(x_A\lor x_B)$\\
+$A$ and $B$ together require $C$ & $(A\land B)\Rightarrow C$ & $(\lnot x_A\lor\lnot x_B\lor x_C)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+An implication $a\Rightarrow(b\land c)$ is written as the two clauses $(\lnot a\lor b)$ and $(\lnot a\lor c)$.
+
+\subsection{Budget, encoded as clauses}
+The budget is an arithmetic constraint, $\sum_i \cs_i x_i\le B$, but a Max-SAT instance only contains clauses.
+We therefore translate it into hard clauses. Call a set $F\subseteq S$ a \emph{minimal over-budget set} if
+\[
+\cs(F)>B\quad\text{and}\quad \cs(F\setminus\{i\})\le B\ \text{ for every } i\in F,
+\]
+and let $\mathcal F_B$ be the family of all such sets. For each $F\in\mathcal F_B$ define the \textbf{budget clause}
+\[
+\beta_F \;=\; \bigvee_{i\in F}\lnot x_i \qquad(\text{``these services are not all enabled together''}).
+\]
+
+\begin{lemma}[Budget encoding]\label{lem:budget}
+For every $x\in\{0,1\}^n$:\quad $x$ satisfies all clauses $\beta_F$ ($F\in\mathcal F_B$)
+\ $\Longleftrightarrow$\ $\cs(\en(x))\le B$.
+\end{lemma}
+\begin{proof}
+($\Leftarrow$) Let $\cs(\en(x))\le B$ and suppose some $\beta_F$ were falsified. Then every $\lnot x_i$ with $i\in F$ is
+false, so $F\subseteq\en(x)$, hence $\cs(F)\le\cs(\en(x))\le B$ (costs are nonnegative), contradicting $\cs(F)>B$.\\
+($\Rightarrow$) Let $\cs(\en(x))>B$. Among the subsets of $\en(x)$ whose cost exceeds $B$ (there is at least one,
+$\en(x)$ itself) choose one, $F$, of smallest cardinality. Removing any $i\in F$ gives a smaller subset of $\en(x)$,
+whose cost is therefore at most $B$ by the choice of $F$; so $F\in\mathcal F_B$. All $x_i$ with $i\in F$ equal~$1$, so
+$\beta_F$ is falsified. By contraposition the implication holds.
+\end{proof}
+
+\begin{remark}
+(i) A service with $\cs_i>B$ gives the unit clause $(\lnot x_i)$ (it can never be enabled).
+(ii) The family $\mathcal F_B$ can be exponentially large: with $\cs_i=1$ for all $i$ and $B=\lfloor n/2\rfloor$,
+$\mathcal F_B$ contains all $\binom{n}{B+1}$ subsets of size $B+1$ (about $2^n/\sqrt n$ clauses).
+The exact algorithm therefore enforces the budget by keeping a running cost, which by
+Lemma~\ref{lem:budget} has exactly the same meaning as the clauses $\beta_F$.
+\end{remark}
+
+\subsection{Wishes (soft constraints)}
+A wish $(s_j,w_j)$ need not be satisfied; each wish satisfied by $x$ earns $w_j$ points.
+A wish written as an implication or a disjunction is already one clause (e.g.\ ``if the IDS is on, enable the SIEM''
+is $(\lnot x_{\mathrm{IDS}}\lor x_{\mathrm{SIEM}})$). A wish that is a conjunction is entered as one wish per conjunct.
+
+\section{Objective and output}
+The set of \emph{valid configurations} is
+\[
+\begin{aligned}
+X&=\Bigl\{x\in\{0,1\}^n:\ \sat_x(h)=1\ \forall h\in H,\ \ \sat_x(\beta_F)=1\ \forall F\in\mathcal F_B\Bigr\}\\
+ &=\Bigl\{x:\ \text{all rules hold and } \textstyle\sum_i \cs_i x_i\le B\Bigr\}.
+\end{aligned}
+\]
+The \emph{score} of a configuration is the total weight of the wishes it satisfies,
+\[
+\mathrm{W}(x)=\sum_{(s_j,w_j)\in W} w_j\cdot \sat_x(s_j).
+\]
+\begin{definition}[Problem RSD\_C2]
+Given $(S,\cs,B,H,W)$, find $x^{*}\in X$ such that $\mathrm{W}(x^{*})=\max_{x\in X}\mathrm{W}(x)$.
+\end{definition}
+\textbf{Output:} the set of enabled services $\en(x^*)$, its score $\mathrm{W}(x^*)$ and its total cost
+$\cs(\en(x^*))\le B$; or the answer ``no valid configuration'' if $X=\emptyset$ (possible when the rules force
+services whose cost exceeds the budget). Several optimal configurations may exist; any one is accepted.
+
+\paragraph{In Max-SAT terms.}
+This is a \emph{weighted partial Max-SAT} instance: hard clauses $H\cup\{\beta_F\}$, soft clauses $W$. We look for an
+assignment satisfying all hard clauses and maximizing the total weight of satisfied soft clauses. The search space has
+$2^n$ assignments. The decision version (needed for the complexity study) adds a threshold~$K$:
+``is there $x\in X$ with $\mathrm{W}(x)\ge K$?''.
+
+\section{Representation in the program}
+Variables are numbered $1,\dots,n$; a literal is a signed integer ($+i$ for $x_i$, $-i$ for $\lnot x_i$);
+a clause is a list of integers; the costs form an array. For example:
+\begin{lstlisting}
+services : 1=FW  2=VPN  3=IDS  4=Backup
+cost     : [60, 40, 70, 35]        budget B = 130
+hard     : [ [-2, 1] ]             # VPN => FW   =  (not x2 or x1)
+soft     : [ ([2],12), ([3],8), ([4],5) ]   # (clause, weight)
+\end{lstlisting}
+The same instance as a JSON file for the web application:
+\begin{lstlisting}
+{ "services": [ {"id":1,"name":"FW","cost":60},  {"id":2,"name":"VPN","cost":40},
+                {"id":3,"name":"IDS","cost":70}, {"id":4,"name":"Backup","cost":35} ],
+  "budget": 130,
+  "hard":   [ [-2, 1] ],
+  "soft":   [ {"clause":[2],"weight":12}, {"clause":[3],"weight":8}, {"clause":[4],"weight":5} ] }
+\end{lstlisting}
+
+\section{Worked example}\label{sec:example}
+Four services and a budget $B=130$:
+\begin{center}
+\begin{tabular}{@{}clrl@{}}
+\toprule
+Variable & Service & Cost $\cs_i$ & Wish (weight)\\
+\midrule
+$x_1$ & Firewall (FW) & 60 & --\\
+$x_2$ & VPN & 40 & enable the VPN ($12$)\\
+$x_3$ & IDS & 70 & enable the IDS ($8$)\\
+$x_4$ & Cloud backup & 35 & enable the backup ($5$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Rule:} the VPN requires the firewall, i.e.\ $H=\{(\lnot x_2\lor x_1)\}$.\\
+\textbf{Budget clauses.} No pair of services costs more than $130$ (the largest pair, FW+IDS, costs exactly $130$),
+while every triple does ($170,\,135,\,165,\,145$). So $\mathcal F_B$ consists of the four triples and the budget clauses are
+\[
+(\lnot x_1\lor\lnot x_2\lor\lnot x_3),\quad
+(\lnot x_1\lor\lnot x_2\lor\lnot x_4),\quad
+(\lnot x_1\lor\lnot x_3\lor\lnot x_4),\quad
+(\lnot x_2\lor\lnot x_3\lor\lnot x_4).
+\]
+\textbf{All $2^4=16$ configurations} (``\ding{51}'' = satisfied, wish points ignore validity; grey rows are not valid):
+
+\begin{center}
+\begin{tabular}{@{}c c r c r r@{}}
+\toprule
+$x_1x_2x_3x_4$ & Rule & Cost & $\le B$ & Wish points & Valid score\\
+\midrule
+\rowcolor{bad} \texttt{1111} & \ding{51} & 205 & \ding{55} & 25 & -- \\
+\rowcolor{bad} \texttt{1110} & \ding{51} & 170 & \ding{55} & 20 & -- \\
+\rowcolor{bad} \texttt{1101} & \ding{51} & 135 & \ding{55} & 17 & -- \\
+\texttt{1100} & \ding{51} & 100 & \ding{51} & 12 & 12 \\
+\rowcolor{bad} \texttt{1011} & \ding{51} & 165 & \ding{55} & 13 & -- \\
+\texttt{1010} & \ding{51} & 130 & \ding{51} & 8 & 8 \\
+\texttt{1001} & \ding{51} & 95 & \ding{51} & 5 & 5 \\
+\texttt{1000} & \ding{51} & 60 & \ding{51} & 0 & 0 \\
+\rowcolor{bad} \texttt{0111} & \ding{55} & 145 & \ding{55} & 25 & -- \\
+\rowcolor{bad} \texttt{0110} & \ding{55} & 110 & \ding{51} & 20 & -- \\
+\rowcolor{bad} \texttt{0101} & \ding{55} & 75 & \ding{51} & 17 & -- \\
+\rowcolor{bad} \texttt{0100} & \ding{55} & 40 & \ding{51} & 12 & -- \\
+\rowcolor{opt} \texttt{0011} & \ding{51} & 105 & \ding{51} & 13 & \textbf{13} \\
+\texttt{0010} & \ding{51} & 70 & \ding{51} & 8 & 8 \\
+\texttt{0001} & \ding{51} & 35 & \ding{51} & 5 & 5 \\
+\texttt{0000} & \ding{51} & 0 & \ding{51} & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The optimum is $x^*=(0,0,1,1)$: enable the IDS and the cloud backup, cost $105\le130$, score $\mathbf{13}$.
+The tempting choice ``VPN'' needs the firewall as well ($100$ for only $12$ points), so it is beaten by the two cheaper
+wishes. This optimum is unique; the exact algorithm of the second document must find it without listing all
+configurations.
+
+\end{document}

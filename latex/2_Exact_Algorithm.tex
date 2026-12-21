@@ -1,0 +1,359 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,array}
+\usepackage{pifont}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{pdflscape}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newcommand{\nVisited}{17}
+\newcommand{\nTotal}{31}
+\newcommand{\nBudget}{2}
+\newcommand{\nRule}{1}
+\newcommand{\nBound}{4}
+\newcommand{\nSol}{2}
+\newcommand{\nBranch}{8}
+\newcommand{\bestScore}{13}
+
+\theoremstyle{plain}\newtheorem{lemma}{Lemma}\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}\newtheorem{definition}{Definition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cs}{c}
+\newcommand{\en}{A}
+\newcommand{\UB}{\mathrm{UB}}
+\newcommand{\best}{\mathit{best}}
+\newcommand{\unset}{\bot}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+
+% ---- tree styles
+\tikzset{
+  nb/.style={circle,draw=black!80,fill=black!75,text=white,minimum size=7.5mm,inner sep=0pt,font=\small},
+  np/.style={rectangle,rounded corners=1pt,draw=red!70!black,fill=red!15,minimum size=7mm,inner sep=1pt,font=\small},
+  nr/.style={rectangle,rounded corners=1pt,draw=purple!70!black,fill=purple!15,minimum size=7mm,inner sep=1pt,font=\small},
+  ng/.style={rectangle,rounded corners=1pt,draw=black!60,fill=black!12,minimum size=7mm,inner sep=1pt,font=\small},
+  ns/.style={circle,draw=green!45!black,fill=green!20,minimum size=7.5mm,inner sep=0pt,font=\small},
+  nopt/.style={circle,draw=orange!70!black,fill=orange!55,very thick,minimum size=7.5mm,inner sep=0pt,font=\small},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1pt},
+  nt/.style={font=\scriptsize,align=center,text width=2.0cm}
+}
+
+\title{\textbf{RSD\_C2 --- Exact Algorithm}\\[3pt]
+       \large Branch and Bound on a binary search tree}
+\author{Algorithmique avanc\'ee et complexit\'e --- TP 2026--2027\\
+        Universit\'e Blida~1 --- Master RSD}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent This document uses the notation of the model document: $n$ services with costs $\cs_i$ and budget $B$,
+a set $H$ of hard clauses, a set $W$ of weighted wishes $(s,w)$, a configuration $x\in\{0,1\}^n$ and its score
+$\mathrm{W}(x)$. An \emph{exact} algorithm guarantees that the configuration it returns has the maximum score among
+all valid ones.
+
+\section{The search tree}
+The tree is binary and has $n+1$ levels. A node at level $k$ is a \emph{partial assignment}
+$a=(a_1,\dots,a_k)$ of the first $k$ services; the root (level~$0$) decides nothing.
+A node at level $k<n$ has two children:
+\begin{itemize}[leftmargin=1.4em]
+  \item the \textbf{left child} sets $a_{k+1}=1$ (service $k{+}1$ \emph{enabled});
+  \item the \textbf{right child} sets $a_{k+1}=0$ (service $k{+}1$ \emph{disabled}).
+\end{itemize}
+A leaf (level $n$) is a complete configuration, and a root-to-leaf path is the list of left/right decisions that
+produces it. Along a path the program accumulates the \emph{cost} $C(a)=\sum_{i\le k,\ a_i=1}\cs_i$ and can evaluate
+which clauses are satisfied, falsified or still open. The full tree has $2^{n+1}-1$ nodes, so visiting all of it is
+hopeless for large $n$; Branch and Bound visits it depth-first and \emph{prunes} the branches that cannot contain a
+better valid configuration.
+
+\paragraph{Branching rule.}
+\begin{itemize}[leftmargin=1.4em]
+  \item \emph{Which variable:} a fixed order $x_1,x_2,\dots,x_n$. In practice the services are renumbered beforehand so that
+        the most constrained ones come first (most occurrences in clauses, ties broken by larger cost), because
+        deciding them early triggers pruning early.
+  \item \emph{Which value first:} $1$ (enabled), then $0$. Wishes usually ask for services to be enabled, so this order
+        tends to reach a good solution quickly, and a good incumbent prunes more. The order never affects
+        correctness, only the number of nodes.
+\end{itemize}
+
+\section{Pruning rules}
+Let $a$ be a node and let $\best$ be the score of the best valid configuration found so far ($\best=-1$ if none).
+A node is pruned as soon as one of the following rules applies.
+\begin{description}[leftmargin=1.4em,style=nextline]
+  \item[P1 --- budget.] If $C(a)>B$, prune.\\
+    \emph{Justification:} costs are nonnegative, so every completion of $a$ costs at least $C(a)>B$; no valid
+    configuration lies below. By Lemma~1 of the model document this is the same as falsifying a budget clause $\beta_F$.
+  \item[P2 --- rule violated.] If some hard clause $h\in H$ has \emph{all} its literals false under $a$, prune.\\
+    \emph{Justification:} the literals of $h$ are already fixed and false, so no completion can satisfy $h$.
+  \item[P3 --- bound.] If $\UB(a)\le\best$, prune.\\
+    \emph{Justification:} $\UB(a)$ is an upper bound on the score of every valid completion of $a$ (Lemma~\ref{lem:ub}
+    below), so no completion can score more than the best configuration already known.
+\end{description}
+
+\paragraph{The upper bound.}
+A literal $\ell$ is called \emph{achievable} at $a$ if it is, or still can be, true in a valid completion:
+\begin{itemize}[leftmargin=1.4em]
+  \item if its variable is already assigned, $\ell$ is achievable iff it is true under $a$;
+  \item if $\ell=x_i$ and $x_i$ is unassigned, $\ell$ is achievable iff $C(a)+\cs_i\le B$ (enabling $i$ must still fit in the budget);
+  \item if $\ell=\lnot x_i$ and $x_i$ is unassigned, $\ell$ is achievable (just leave $i$ disabled, which costs nothing).
+\end{itemize}
+\[
+\UB(a)=\sum_{\substack{(s,w)\in W\\ \exists\,\ell\in s\ \text{achievable at } a}} w .
+\]
+In words: the points of the wishes already satisfied, plus the points of the open wishes that could still be satisfied.
+
+\begin{lemma}\label{lem:ub}
+For every valid configuration $x$ extending $a$, $\mathrm{W}(x)\le\UB(a)$. At a leaf, $\UB(a)=\mathrm{W}(a)$.
+\end{lemma}
+\begin{proof}
+Let $(s,w)\in W$ be satisfied by $x$; some literal $\ell\in s$ is true under $x$. If the variable of $\ell$ is assigned in $a$,
+then $\ell$ is true under $a$, hence achievable. If $\ell=\lnot x_i$ with $x_i$ unassigned, it is achievable by definition.
+If $\ell=x_i$ with $x_i$ unassigned, then $x_i=1$ in $x$, so $\cs(\en(x))\ge C(a)+\cs_i$; since $x$ is valid,
+$\cs(\en(x))\le B$, so $C(a)+\cs_i\le B$ and $\ell$ is achievable. Hence every wish satisfied by $x$ is counted in
+$\UB(a)$, which gives $\mathrm{W}(x)\le\UB(a)$. At a leaf every literal is assigned, so $\UB(a)$ is exactly the weight of the
+satisfied wishes.
+\end{proof}
+
+\section{Pseudocode}
+The arrays $a_1,\dots,a_n$ take values in $\{1,0,\unset\}$ ($\unset$ = not decided yet) and $C$ is passed down as a
+running cost, so it is never recomputed.
+
+\begin{algorithm}[!ht]
+\caption{\textsc{BranchAndBound}$(n,\cs,B,H,W)$ with procedure \textsc{Search}}\label{alg:bb}
+\begin{algorithmic}[1]
+\Require $n$; costs $\cs_1..\cs_n$; budget $B$; hard clauses $H$; weighted wishes $W$
+\Ensure an optimal valid configuration $x^*$ and its score, or ``no valid configuration''
+\State $\best\gets -1$;\quad $x^*\gets\unset$
+\State $a_i\gets\unset$ for $i=1,\dots,n$
+\State \Call{Search}{$0,\,0$}
+\If{$x^*=\unset$}
+  \State \Return ``no valid configuration''
+\EndIf
+\State \Return $(x^*,\best)$
+\Statex
+\Procedure{Search}{$k,\,C$} \Comment{$a_1..a_k$ decided, running cost $C$}
+  \If{$C>B$} \State \Return \Comment{P1: budget exceeded}
+  \EndIf
+  \If{some clause $h\in H$ has all its literals false under $a$} \State \Return \Comment{P2: rule violated}
+  \EndIf
+  \State $ub\gets$ \Call{UpperBound}{$a,\,C$}
+  \If{$ub\le\best$} \State \Return \Comment{P3: cannot beat the best known}
+  \EndIf
+  \If{$k=n$} \Comment{leaf: valid, and $ub=\mathrm{W}(a)>\best$}
+    \State $\best\gets ub$;\quad $x^*\gets a$
+    \State \Return
+  \EndIf
+  \State $a_{k+1}\gets 1$;\ \Call{Search}{$k+1,\ C+\cs_{k+1}$} \Comment{left: enable service $k{+}1$}
+  \State $a_{k+1}\gets 0$;\ \Call{Search}{$k+1,\ C$} \Comment{right: disable service $k{+}1$}
+  \State $a_{k+1}\gets\unset$ \Comment{backtrack}
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!ht]
+\caption{Upper bound used by pruning rule P3}\label{alg:ub}
+\begin{algorithmic}[1]
+\Function{UpperBound}{$a,\,C$}
+  \State $ub\gets 0$
+  \ForAll{$(s,w)\in W$}
+    \If{there is a literal $\ell\in s$ with \Call{Achievable}{$\ell,a,C$}}
+      \State $ub\gets ub+w$
+    \EndIf
+  \EndFor
+  \State \Return $ub$
+\EndFunction
+\Statex
+\Function{Achievable}{$\ell,a,C$}
+  \State let $i$ be the variable of $\ell$
+  \If{$a_i\ne\unset$}
+    \State \Return ($\ell$ is true under $a$)
+  \ElsIf{$\ell=x_i$}
+    \State \Return $C+\cs_i\le B$ \Comment{enabling $i$ must still fit in the budget}
+  \Else
+    \State \Return \textbf{true} \Comment{$\ell=\lnot x_i$: leave $i$ disabled}
+  \EndIf
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Notes on the leaf test.}
+When $k=n$ the node has survived P1--P3. Every clause of $H$ has a true literal (P2 would have fired otherwise),
+the cost is at most $B$, and $ub=\mathrm{W}(a)>\best$, so the leaf is a valid configuration that strictly improves the
+incumbent. Because $\best$ starts at $-1$ and scores are $\ge0$, the first valid leaf reached is always accepted.
+
+\section{Optimality of the result}
+\begin{theorem}
+\textsc{BranchAndBound} terminates. If a valid configuration exists, it returns one of maximum score;
+otherwise it reports ``no valid configuration''.
+\end{theorem}
+\begin{proof}
+\emph{Termination.} \textsc{Search} makes at most two recursive calls and the level increases by one each time, so the
+recursion depth is at most $n$ and at most $2^{n+1}-1$ calls are made.
+
+\emph{Validity of the result.} $x^*$ is assigned only at a leaf that passed P1 and P2 (see the notes above), so
+$x^*$ is valid and $\mathrm{W}(x^*)=\best$.
+
+\emph{Optimality.} Let $x$ be any valid configuration; we show $\mathrm{W}(x)\le\best$ at the end.
+Follow the root-to-leaf path of $x$. No node on this path is pruned by P1 or P2, since each of them has a valid
+completion (namely $x$). Two cases remain.
+(a) Some node $a$ on the path is pruned by P3: then by Lemma~\ref{lem:ub},
+$\mathrm{W}(x)\le\UB(a)\le\best_{\text{then}}\le\best_{\text{final}}$, because $\best$ never decreases.
+(b) No node on the path is pruned: the leaf $x$ is reached and, as it passes P3, $\mathrm{W}(x)=ub>\best$ at that moment,
+so $\best$ becomes $\mathrm{W}(x)$ and again $\mathrm{W}(x)\le\best_{\text{final}}$.
+Hence no valid configuration beats $x^*$. If no valid configuration exists, no leaf survives, so $x^*$ stays
+$\unset$ and the algorithm reports it.
+\end{proof}
+
+\section{Complexity}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Number of nodes.} At most $2^{n+1}-1$. Pruning does not improve this worst case, but it reduces the
+        visited part a lot in practice (see the example: \nVisited{} of \nTotal{} nodes).
+  \item \textbf{Work per node.} With $L$ the maximum clause length: the running cost is $O(1)$; the test P2 is
+        $O(|H|\,L)$; the bound is $O(|W|\,L)$. Total time $O\bigl(2^n\,(|H|+|W|)\,L\bigr)$ in the worst case.
+  \item \textbf{Memory.} $O(n)$ for the assignment and the recursion stack, plus the input
+        $O\bigl(n+(|H|+|W|)L\bigr)$. The budget is \emph{not} stored as clauses $\beta_F$, which could number
+        $\binom{n}{\lfloor n/2\rfloor+1}$ (exponential, see the model document); P1 uses the running cost instead.
+  \item \textbf{No polynomial exact algorithm is expected:} the problem contains 0/1 Knapsack (no rules, one wish per
+        service), so it is NP-hard; the formal proof is a separate part of the TP.
+\end{itemize}
+
+\section{Worked example}
+We run the algorithm on the four-service instance of the model document: $\cs=(60,40,70,35)$, $B=130$,
+$H=\{(\lnot x_2\lor x_1)\}$ and wishes $x_2$ (12), $x_3$ (8), $x_4$ (5), with the order $x_1,x_2,x_3,x_4$ and
+``enable first''. The total wish weight is $25$. The next page shows the tree. Nodes are numbered in the order the
+algorithm visits them; the table that follows gives, for every node, its cost $C$, its bound $\UB$ and the decision taken.
+
+\paragraph{Result.}
+\nVisited{} of the \nTotal{} nodes of the full tree are visited:
+\nBranch{} are expanded, \nSol{} leaves are reached (scores $12$ then $\bestScore$),
+\nBudget{} nodes are pruned by P1, \nRule{} by P2 and \nBound{} by P3.
+The first valid leaf found is node~6 (VPN and FW, score $12$); node~14 improves it to
+$x^*=(0,0,1,1)$ with score $\bestScore$ and cost $105$, which is the optimum found by the exhaustive table of the model
+document. Node~8 is a typical bound cut: FW and IDS cost $130$ and leave no room for the backup, so $\UB=8\le12$.
+
+\begin{landscape}
+\thispagestyle{empty}
+\begin{center}
+{\large\textbf{Search tree for the worked example}}\\[4pt]
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}
+\node[nb] (n0) at (8.87,0.00) {0};
+\node[nt,text width=2.8cm,anchor=west,align=left] at ([xshift=2pt]n0.east) {$C{=}0$, $\mathrm{UB}{=}25$};
+\node[nb] (n1) at (4.57,-2.10) {1};
+\node[nt,text width=2.8cm,anchor=south east,align=right] at ([xshift=2pt]n1.north west) {$C{=}60$, $\mathrm{UB}{=}25$};
+\node[nb] (n2) at (1.61,-4.20) {2};
+\node[nt,text width=2.8cm,anchor=south east,align=right] at ([xshift=2pt]n2.north west) {$C{=}100$, $\mathrm{UB}{=}12$};
+\node[np] (n3) at (0.00,-6.30) {3};
+\node[nt,below=1pt of n3] {$C=170>130$};
+\node[nb] (n4) at (3.22,-6.30) {4};
+\node[nt,text width=2.8cm,anchor=south west,align=left] at ([xshift=-2pt]n4.north east) {$C{=}100$, $\mathrm{UB}{=}12$};
+\node[np] (n5) at (2.15,-8.40) {5};
+\node[nt,below=1pt of n5] {$C=135>130$};
+\node[ns] (n6) at (4.30,-8.40) {6};
+\node[nt,below=1pt of n6] {score $12$};
+\node[nb] (n7) at (7.52,-4.20) {7};
+\node[nt,text width=2.8cm,anchor=south west,align=left] at ([xshift=-2pt]n7.north east) {$C{=}60$, $\mathrm{UB}{=}13$};
+\node[ng] (n8) at (6.45,-6.30) {8};
+\node[nt,below=1pt of n8] {$\mathrm{UB}=8\le 12$};
+\node[ng] (n9) at (8.60,-6.30) {9};
+\node[nt,below=1pt of n9] {$\mathrm{UB}=5\le 12$};
+\node[nb] (n10) at (13.17,-2.10) {10};
+\node[nt,text width=2.8cm,anchor=south west,align=left] at ([xshift=-2pt]n10.north east) {$C{=}0$, $\mathrm{UB}{=}25$};
+\node[nr] (n11) at (10.75,-4.20) {11};
+\node[nt,below=1pt of n11] {rule $x_2\!\Rightarrow\! x_1$ violated};
+\node[nb] (n12) at (15.59,-4.20) {12};
+\node[nt,text width=2.8cm,anchor=south west,align=left] at ([xshift=-2pt]n12.north east) {$C{=}0$, $\mathrm{UB}{=}13$};
+\node[nb] (n13) at (13.97,-6.30) {13};
+\node[nt,text width=2.8cm,anchor=south east,align=right] at ([xshift=2pt]n13.north west) {$C{=}70$, $\mathrm{UB}{=}13$};
+\node[nopt] (n14) at (12.90,-8.40) {14};
+\node[nt,below=1pt of n14] {score $13$ \textbf{(optimum)}};
+\node[ng] (n15) at (15.05,-8.40) {15};
+\node[nt,below=1pt of n15] {$\mathrm{UB}=8\le 13$};
+\node[ng] (n16) at (17.20,-6.30) {16};
+\node[nt,below=1pt of n16] {$\mathrm{UB}=5\le 13$};
+\draw[black!60] (n0) -- node[lab,pos=0.45] {$x_1{=}1$} (n1);
+\draw[black!60] (n1) -- node[lab,pos=0.45] {$x_2{=}1$} (n2);
+\draw[black!60] (n2) -- node[lab,pos=0.45] {$x_3{=}1$} (n3);
+\draw[black!60] (n2) -- node[lab,pos=0.45] {$x_3{=}0$} (n4);
+\draw[black!60] (n4) -- node[lab,pos=0.45] {$x_4{=}1$} (n5);
+\draw[black!60] (n4) -- node[lab,pos=0.45] {$x_4{=}0$} (n6);
+\draw[black!60] (n1) -- node[lab,pos=0.45] {$x_2{=}0$} (n7);
+\draw[black!60] (n7) -- node[lab,pos=0.45] {$x_3{=}1$} (n8);
+\draw[black!60] (n7) -- node[lab,pos=0.45] {$x_3{=}0$} (n9);
+\draw[black!60] (n0) -- node[lab,pos=0.45] {$x_1{=}0$} (n10);
+\draw[black!60] (n10) -- node[lab,pos=0.45] {$x_2{=}1$} (n11);
+\draw[black!60] (n10) -- node[lab,pos=0.45] {$x_2{=}0$} (n12);
+\draw[black!60] (n12) -- node[lab,pos=0.45] {$x_3{=}1$} (n13);
+\draw[black!60] (n13) -- node[lab,pos=0.45] {$x_4{=}1$} (n14);
+\draw[black!60] (n13) -- node[lab,pos=0.45] {$x_4{=}0$} (n15);
+\draw[black!60] (n12) -- node[lab,pos=0.45] {$x_3{=}0$} (n16);
+\node[anchor=east,font=\scriptsize\itshape,black!60] at (-1.0,0.00) {level 0 (next: $x_1$)};
+\node[anchor=east,font=\scriptsize\itshape,black!60] at (-1.0,-2.10) {level 1 (next: $x_2$)};
+\node[anchor=east,font=\scriptsize\itshape,black!60] at (-1.0,-4.20) {level 2 (next: $x_3$)};
+\node[anchor=east,font=\scriptsize\itshape,black!60] at (-1.0,-6.30) {level 3 (next: $x_4$)};
+\node[anchor=east,font=\scriptsize\itshape,black!60] at (-1.0,-8.40) {level 4};
+\end{tikzpicture}
+}\\[8pt]
+\begin{tikzpicture}[font=\scriptsize]
+  \node[nb,minimum size=5mm] (l1) at (0,0) {};            \node[right=1pt of l1] {expanded node};
+  \node[np,minimum size=5mm] (l2) at (3.2,0) {};          \node[right=1pt of l2] {P1: budget exceeded};
+  \node[nr,minimum size=5mm] (l3) at (7.0,0) {};          \node[right=1pt of l3] {P2: rule violated};
+  \node[ng,minimum size=5mm] (l4) at (10.6,0) {};         \node[right=1pt of l4] {P3: bound ($\UB\le\best$)};
+  \node[ns,minimum size=5mm] (l5) at (14.6,0) {};         \node[right=1pt of l5] {leaf, new best};
+  \node[nopt,minimum size=5mm] (l6) at (18.0,0) {};       \node[right=1pt of l6] {optimal solution};
+\end{tikzpicture}\\[3pt]
+{\small Edge label $x_k{=}1$: service $k$ enabled (left); $x_k{=}0$: disabled (right). Beside expanded nodes: cost $C$ and bound $\UB$.}
+\end{center}
+\end{landscape}
+
+\begin{center}
+\small
+\begin{tabular}{@{}r r c r r r p{6.4cm}@{}}
+\toprule
+Node & Level & Assignment & $C$ & $\UB$ & $\best$ before & Decision\\
+\midrule
+0 & 0 & \texttt{****} & 0 & 25 & -- & expand on $x_1$ ($\mathrm{UB}=25$) \\
+1 & 1 & \texttt{1***} & 60 & 25 & -- & expand on $x_2$ ($\mathrm{UB}=25$) \\
+2 & 2 & \texttt{11**} & 100 & 12 & -- & expand on $x_3$ ($\mathrm{UB}=12$) \\
+3 & 3 & \texttt{111*} & 170 & -- & -- & pruned (P1): $C=170>130$ \\
+4 & 3 & \texttt{110*} & 100 & 12 & -- & expand on $x_4$ ($\mathrm{UB}=12$) \\
+5 & 4 & \texttt{1101} & 135 & -- & -- & pruned (P1): $C=135>130$ \\
+6 & 4 & \texttt{1100} & 100 & 12 & -- & leaf, first feasible solution: score 12 $\Rightarrow$ new best \\
+7 & 2 & \texttt{10**} & 60 & 13 & 12 & expand on $x_3$ ($\mathrm{UB}=13$) \\
+8 & 3 & \texttt{101*} & 130 & 8 & 12 & pruned (P3): $\mathrm{UB}=8\le 12$ \\
+9 & 3 & \texttt{100*} & 60 & 5 & 12 & pruned (P3): $\mathrm{UB}=5\le 12$ \\
+10 & 1 & \texttt{0***} & 0 & 25 & 12 & expand on $x_2$ ($\mathrm{UB}=25$) \\
+11 & 2 & \texttt{01**} & 40 & -- & 12 & pruned (P2): $\lnot x_2\lor x_1$ falsified \\
+12 & 2 & \texttt{00**} & 0 & 13 & 12 & expand on $x_3$ ($\mathrm{UB}=13$) \\
+13 & 3 & \texttt{001*} & 70 & 13 & 12 & expand on $x_4$ ($\mathrm{UB}=13$) \\
+14 & 4 & \texttt{0011} & 105 & 13 & 12 & leaf, score 13 $>$ 12 $\Rightarrow$ new best (optimum) \\
+15 & 4 & \texttt{0010} & 70 & 8 & 13 & pruned (P3): $\mathrm{UB}=8\le 13$ \\
+16 & 3 & \texttt{000*} & 0 & 5 & 13 & pruned (P3): $\mathrm{UB}=5\le 13$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small In the ``Assignment'' column \texttt{*} means ``not decided yet''.}
+
+\section{Possible improvements}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Unit propagation (DPLL style):} when a hard clause has all literals false except one undecided one, set that
+        variable immediately. In the example, deciding $x_1=0$ would force $x_2=0$ (rule $\mathrm{VPN}\Rightarrow\mathrm{FW}$)
+        and node~11 would never be created.
+  \item \textbf{Better initial incumbent:} start with $\best$ equal to the score of a heuristic solution instead of $-1$, so
+        P3 prunes from the very first node.
+  \item \textbf{Tighter bound:} for instance bound the open wishes by a fractional knapsack on the remaining budget.
+\end{itemize}
+
+\end{document}
