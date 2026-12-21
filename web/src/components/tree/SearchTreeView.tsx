@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 
 import { FlowCanvas } from "@/components/graph/FlowCanvas"
+import { FollowNode } from "@/components/tree/FollowNode"
 import { CurrentNodePanel } from "@/components/tree/CurrentNodePanel"
 import { PlaybackControls } from "@/components/tree/PlaybackControls"
 import { SearchNode } from "@/components/tree/SearchNode"
@@ -34,12 +35,19 @@ export function SearchTreeView({ tree, serviceNames, budget }: SearchTreeViewPro
     [tree, titleOf, m, number],
   )
   const visible = useMemo(() => visibleUpTo(laidOut, playback.step), [laidOut, playback.step])
+  const current = laidOut.nodes[playback.step - 1]
+  const center = useMemo(
+    () => (current ? { x: current.position.x + (current.width ?? 0) / 2, y: current.position.y + (current.height ?? 0) / 2 } : null),
+    [current],
+  )
 
   return (
     <div className="grid gap-3">
       <PlaybackControls playback={playback} total={tree.length} />
       <CurrentNodePanel tree={tree} step={playback.step} title={titleOf(tree[playback.step - 1])} budget={budget} />
-      <FlowCanvas nodes={visible.nodes} edges={visible.edges} nodeTypes={NODE_TYPES} label={m.tree.title} className="h-[26rem] overflow-hidden sm:h-[36rem] rounded-lg border border-border" />
+      <FlowCanvas nodes={visible.nodes} edges={visible.edges} nodeTypes={NODE_TYPES} label={m.tree.title} className="h-[26rem] overflow-hidden sm:h-[36rem] rounded-lg border border-border">
+        <FollowNode center={center} />
+      </FlowCanvas>
       <TreeLegend />
     </div>
   )
