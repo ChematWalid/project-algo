@@ -43,6 +43,7 @@ export function ClauseRow({ kind, clause, number, serviceNames, dispatch }: Clau
           names={serviceNames}
           selected={clause.ifNames}
           joiner={m.clause.and}
+          emptyText={m.editor.ifEmpty}
           onChange={(ifNames) => update({ ifNames })}
         />
         <ServicePicker
@@ -50,6 +51,7 @@ export function ClauseRow({ kind, clause, number, serviceNames, dispatch }: Clau
           names={serviceNames}
           selected={clause.thenNames}
           joiner={m.clause.or}
+          emptyText={m.editor.thenEmpty}
           onChange={(thenNames) => update({ thenNames })}
         />
         {isWish(clause) && (
