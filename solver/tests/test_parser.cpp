@@ -22,6 +22,8 @@ void testBadInputIsRejected() {
         R"({"budget": 1, "services": {"A": 1}, "rules": [{"then": ["B"]}], "wishes": []})",
         R"({"budget": 1, "services": {"A": 1}, "rules": [{"then": "A"}], "wishes": []})",
         R"({"budget": 1, "services": {"A": 1}, "rules": [{"if": ["A"], "them": ["A"]}], "wishes": []})",
+        R"({"budget": 1, "services": {"A": 1}, "rules": [{"then": ["A"], "formula": 3}], "wishes": []})",
+        R"({"budget": 1, "services": {"A": 1}, "rules": [], "wishes": [{"then": ["A"], "formula": "A"}]})",
         R"({"budget": 1, "services": {"A": 1}, "rules": [], "wishes": [{"then": ["A"]}]})",
         R"({"budget": 1, "services": {"A": 1}, "rules": [], "wishes": [{"then": ["A"], "points": 0}]})",
     };
@@ -36,8 +38,16 @@ void testBadInputIsRejected() {
     }
 }
 
+void testRuleFormulaIsAccepted() {
+    const Instance instance = parseInstance(
+        R"({"budget": 1, "services": {"A": 1, "B": 1},
+            "rules": [{"if": ["A"], "then": ["B"], "formula": "A -> B"}], "wishes": []})");
+    check(instance.rules.size() == 1, "keeps a rule that carries its formula");
+}
+
 }
 
 void testParser() {
     testBadInputIsRejected();
+    testRuleFormulaIsAccepted();
 }

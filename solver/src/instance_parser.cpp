@@ -66,7 +66,10 @@ std::vector<Clause> parseRules(const Json& rules, const ServicePositions& positi
     std::vector<Clause> result;
     for (const Json& rule : rules) {
         const std::string location = "rule " + std::to_string(result.size() + 1);
-        checkObject(rule, {"if", "then"}, location);
+        checkObject(rule, {"if", "then", "formula"}, location);
+        if (rule.contains("formula") && !rule["formula"].is_string()) {
+            throw std::runtime_error("formula of " + location + " must be text");
+        }
         result.push_back(parseClause(rule, positions, location));
     }
     return result;

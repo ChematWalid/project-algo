@@ -26,6 +26,11 @@ describe("WebAssembly solver", async () => {
     expect(solve("greedy")).toMatchObject({ ok: true, points: 12 })
   })
 
+  it("accepts rules that carry their formula", () => {
+    const withFormula = { ...workedExample, rules: workedExample.rules.map((rule) => ({ ...rule, formula: "VPN -> Firewall" })) }
+    expect(JSON.parse(solver.solve(JSON.stringify(withFormula), "bnb", false))).toMatchObject({ ok: true, points: 13 })
+  })
+
   it("reports a bad instance instead of crashing", () => {
     const failure = JSON.parse(solver.solve('{"budget":1}', "bnb", false)) as SolverFailure
     expect(failure.ok).toBe(false)
