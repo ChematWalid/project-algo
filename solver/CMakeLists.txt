@@ -27,9 +27,22 @@ add_library(rsd_core
   src/brute_force.cpp
   src/branch_and_bound.cpp
   src/file_reader.cpp
-  src/measurement.cpp)
+  src/measurement.cpp
+  src/result_json.cpp)
 target_include_directories(rsd_core PUBLIC include)
 target_link_libraries(rsd_core PRIVATE nlohmann_json::nlohmann_json)
+
+if(EMSCRIPTEN)
+  add_executable(rsd_web src/web_main.cpp)
+  target_link_libraries(rsd_web PRIVATE rsd_core nlohmann_json::nlohmann_json)
+  target_compile_options(rsd_core PRIVATE -fexceptions)
+  target_compile_options(rsd_web PRIVATE -fexceptions)
+  target_link_options(rsd_web PRIVATE
+    -fexceptions -lembind -sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1
+    -sENVIRONMENT=web,worker,node -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576)
+  set_target_properties(rsd_web PROPERTIES SUFFIX ".mjs")
+  return()
+endif()
 
 add_executable(rsd_solver src/main.cpp src/console_output.cpp)
 target_link_libraries(rsd_solver PRIVATE rsd_core)
@@ -43,7 +56,8 @@ add_executable(rsd_tests
   tests/check.cpp
   tests/test_clauses.cpp
   tests/test_parser.cpp
-  tests/test_solvers.cpp)
+  tests/test_solvers.cpp
+  tests/test_search_tree.cpp)
 target_include_directories(rsd_tests PRIVATE tests/include)
 target_link_libraries(rsd_tests PRIVATE rsd_core)
 add_test(NAME rsd_tests COMMAND rsd_tests)
