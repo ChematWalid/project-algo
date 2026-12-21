@@ -1,0 +1,67 @@
+
+in main.cpp
+```cpp
+const Instance instance = parseInstance(readFile(argv[1]));
+```
+
+this reads the file that has the input (as json)
+
+Instance : 
+
+```cpp
+struct Literal {
+    int service = 0;
+    bool enabled = false;
+};
+
+using Clause = std::vector<Literal>;
+
+struct Service {
+    std::string name;
+    long long cost = 0;
+};
+
+struct Wish {
+    Clause clause;
+    long long points = 0;
+};
+
+struct Instance {
+    std::vector<Service> services;
+    long long budget = 0;
+    std::vector<Clause> rules;
+    std::vector<Wish> wishes;
+};
+```
+
+the Variable is the service (X1) , a Literal is the variable + if it's on or off (X1 or NOT X1) , so it has the number of the service (starts from 0) , and if it's on or off
+Clause is a list of Literals with OR between them
+Example : 
+
+F = C1 AND C2 AND C3 AND C4
+C1 = X1 OR X2 
+C2 = X3 OR X4 
+C3 = X5 OR X1 
+C4 = NOT X2 OR X1
+
+Example with NOT : "VPN requires Firewall" = NOT VPN OR Firewall , this is why a Literal needs "enabled"
+
+F is only the rules (they all have to be satisfied) , the budget is a separate condition , and the wishes don't have to be satisfied , they just give points
+
+
+Service has a Name ex: "VPN" , and a cost to activate it 
+
+a Wish is a clause with a reward (points to get)
+
+Instance is a list of services, a budget , a list of Clauses (hard rules) and a list of wishes
+
+
+---
+After reading the instance 
+We start a timer for the solve [[Performance and Complexity]]
+to use it for plotting and for performance metrics
+
+---
+After starting the timer , we call the solve that changes based on the input of the user
+Branch and Bound
+Brute Force : Recursive and iterative
