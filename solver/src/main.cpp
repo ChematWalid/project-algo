@@ -27,17 +27,20 @@ Result solve(const std::string& algorithm, const Instance& instance) {
     if (algorithm == "brute") {
         return solveBruteForce(instance);
     }
+    if (algorithm == "brute-recursive") {
+        return solveBruteForceRecursive(instance);
+    }
     if (algorithm == "bnb") {
         return solveBranchAndBound(instance);
     }
-    throw std::invalid_argument("Unknown algorithm \"" + algorithm + "\" (use brute or bnb)");
+    throw std::invalid_argument("Unknown algorithm \"" + algorithm + "\" (use brute, brute-recursive or bnb)");
 }
 
 }
 
 int main(int argc, char** argv) {
     if (argc != 3) {
-        std::cerr << "Usage: " << argv[0] << " <instance.json> <brute|bnb>\n";
+        std::cerr << "Usage: " << argv[0] << " <instance.json> <brute|brute-recursive|bnb>\n";
         return 2;
     }
     try {

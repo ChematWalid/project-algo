@@ -22,6 +22,12 @@ void testWorkedExample() {
     check(brute.configuration == optimum, "brute force enables IDS and Backup");
     check(brute.counters.visited == 16, "brute force tries 16 configurations");
 
+    const Result recursive = solveBruteForceRecursive(instance);
+    check(recursive.found && recursive.points == 13 && recursive.cost == 105,
+          "recursive brute force finds 13 points");
+    check(recursive.configuration == optimum, "recursive brute force enables IDS and Backup");
+    check(recursive.counters.visited == 31, "recursive brute force visits 31 nodes");
+
     const Result exact = solveBranchAndBound(instance);
     check(exact.found && exact.points == 13 && exact.cost == 105, "B&B finds 13 points");
     check(exact.configuration == optimum, "B&B enables IDS and Backup");
@@ -76,19 +82,23 @@ void checkResultIsHonest(const Instance& instance, const Result& result,
     check(totalCost(instance, result.configuration) == result.cost, label + ": cost");
 }
 
-void testBranchAndBoundMatchesBruteForce() {
+void testExactSolversAgree() {
     constexpr int kInstanceCount = 5000;
     std::mt19937 random(2026);
     int solvable = 0;
     for (int i = 0; i < kInstanceCount; ++i) {
         const Instance instance = randomInstance(random);
         const Result brute = solveBruteForce(instance);
+        const Result recursive = solveBruteForceRecursive(instance);
         const Result exact = solveBranchAndBound(instance);
         const std::string label = "random instance " + std::to_string(i);
-        check(brute.found == exact.found, label + ": same feasibility");
-        if (brute.found && exact.found) {
+        check(brute.found == recursive.found, label + ": same feasibility, recursive");
+        check(brute.found == exact.found, label + ": same feasibility, B&B");
+        if (brute.found && recursive.found && exact.found) {
             ++solvable;
-            check(brute.points == exact.points, label + ": same optimum");
+            check(brute.points == recursive.points, label + ": same optimum, recursive");
+            check(brute.points == exact.points, label + ": same optimum, B&B");
+            checkResultIsHonest(instance, recursive, label);
             checkResultIsHonest(instance, exact, label);
         }
     }
@@ -101,5 +111,5 @@ void testBranchAndBoundMatchesBruteForce() {
 
 void testSolvers() {
     testWorkedExample();
-    testBranchAndBoundMatchesBruteForce();
+    testExactSolversAgree();
 }
