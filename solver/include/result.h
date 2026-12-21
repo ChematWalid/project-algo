@@ -11,8 +11,8 @@ struct SearchCounters {
 
 struct Result {
     bool found = false;
-    Configuration configuration;
+    Configuration configuration; //Path of services that are enabled or disabled
     long long points = 0;
     long long cost = 0;
-    SearchCounters counters;
+    SearchCounters counters; //for stats
 };

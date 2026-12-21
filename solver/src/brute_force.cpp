@@ -18,11 +18,11 @@ void checkSize(const Instance& instance) {
 }
 
 void keepIfBetter(const Instance& instance, const Configuration& configuration, Result& best) {
-    if (!isValid(instance, configuration)) {
+    if (!isValid(instance, configuration)) { //skip THIS configuration if it breaks a rule or goes over budget
         return;
     }
     const long long points = totalPoints(instance, configuration);
-    if (!best.found || points > best.points) {
+    if (!best.found || points > best.points) { //first valid configuration, or strictly better than the current best
         best.found = true;
         best.configuration = configuration;
         best.points = points;
@@ -40,11 +40,12 @@ Configuration configurationFromBits(unsigned long long bits, std::size_t service
 
 void tryAllChoices(const Instance& instance, std::size_t decidedCount,
                    Configuration& configuration, Result& best) {
-    ++best.counters.visited;
+    ++best.counters.visited; //for stats
     if (decidedCount == configuration.size()) {
         keepIfBetter(instance, configuration, best);
         return;
     }
+    //try left and right and increment to the next service to check (decidedCount)
     configuration[decidedCount] = Choice::Enabled;
     tryAllChoices(instance, decidedCount + 1, configuration, best);
     configuration[decidedCount] = Choice::Disabled;
@@ -58,10 +59,10 @@ Result solveBruteForce(const Instance& instance) {
     checkSize(instance);
     Result best;
     const std::size_t serviceCount = instance.services.size();
-    const unsigned long long configurationCount = 1ULL << serviceCount;
-    for (unsigned long long bits = 0; bits < configurationCount; ++bits) {
+    const unsigned long long configurationCount = 1ULL << serviceCount; //2^serviceCount
+    for (unsigned long long bits = 0; bits < configurationCount; ++bits) { //each number is one configuration, its bits are the services (on or off)
         ++best.counters.visited;
-        keepIfBetter(instance, configurationFromBits(bits, serviceCount), best);
+        keepIfBetter(instance, configurationFromBits(bits, serviceCount), best); //convert from bits to configuration and verify if it satisfies , is the new best
     }
     return best;
 }
@@ -69,7 +70,7 @@ Result solveBruteForce(const Instance& instance) {
 Result solveBruteForceRecursive(const Instance& instance) {
     checkSize(instance);
     Result best;
-    Configuration configuration(instance.services.size(), Choice::Undecided);
-    tryAllChoices(instance, 0, configuration, best);
+    Configuration configuration(instance.services.size(), Choice::Undecided); //start with every service Undecided
+    tryAllChoices(instance, 0, configuration, best); //start the recursion at the root, 0 services decided
     return best;
 }
