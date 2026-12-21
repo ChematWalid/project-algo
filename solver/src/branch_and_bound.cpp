@@ -17,23 +17,23 @@ public:
     }
 
 private:
-    void search(std::size_t decidedCount, long long cost) {
+    void search(std::size_t decidedCount, long long cost) { //search for the best solution(like the recursive one except it stops early if it's hopeless)
         ++best_.counters.visited;
         if (cost > instance_.budget) {
             ++best_.counters.prunedByBudget;
             return;
         }
-        if (breaksARule()) {
+        if (breaksARule()) { // breaks a rule so it's hopeless to continue
             ++best_.counters.prunedByRules;
             return;
         }
-        if (best_.found && highestReachablePoints(cost) <= best_.points) {
+        if (best_.found && highestReachablePoints(cost) <= best_.points) { //can't beat the best so far, so it's hopeless to continue
             ++best_.counters.prunedByBound;
             return;
         }
-        if (decidedCount == configuration_.size()) {
-            recordSolution(cost);
-            return;
+        if (decidedCount == configuration_.size()) { //reached a leaf , record the solution
+            recordSolution(cost); // this works because the previous checks ensure that this is valid and the new best so far
+            return;               //because if it isn't then highestReachablePoints(cost) <= best_.points would return
         }
 
         configuration_[decidedCount] = Choice::Enabled;
@@ -59,7 +59,7 @@ private:
         return false;
     }
 
-    long long highestReachablePoints(long long cost) const {
+    long long highestReachablePoints(long long cost) const { //sum the points of the wishes already satisfied or still possible
         long long points = 0;
         for (const Wish& wish : instance_.wishes) {
             if (canStillBeSatisfied(wish.clause, cost)) {
@@ -69,7 +69,7 @@ private:
         return points;
     }
 
-    bool canStillBeSatisfied(const Clause& clause, long long cost) const {
+    bool canStillBeSatisfied(const Clause& clause, long long cost) const { //true if at least one literal is true or can still become true
         for (Literal literal : clause) {
             if (canStillBeTrue(literal, cost)) {
                 return true;
