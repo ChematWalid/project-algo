@@ -34,4 +34,6 @@ pnpm build:wasm
 ## Deploy
 
 - GitHub Pages: `.github/workflows/pages.yml` builds `web/` on every push to `master`.
-- Vercel: a project whose root directory is `web` (Vite preset, `pnpm build`, output `dist`).
+- Vercel: a project whose root directory is `web` (Vite preset, `pnpm build`, output `dist`). `vercel.json` sends every path to `index.html`.
+
+Each tab has its own address (`/problem`, `/graph`, `/solve`, `/compare`, `/tree`). The site is served from `/` by default; set `BASE_PATH` at build time to serve it from a sub-folder, as the Pages workflow does with `/project-algo/`. Pages has no rewrites, so the workflow copies `index.html` to `404.html`.

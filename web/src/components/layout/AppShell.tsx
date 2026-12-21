@@ -12,21 +12,24 @@ import { useI18n } from "@/i18n/I18nProvider"
 import type { RunRecord } from "@/solver/SolverProvider"
 import { DEFAULT_SOLVE_SETTINGS } from "@/state/solveSettings"
 import { useProblem } from "@/state/useProblem"
+import type { TabId } from "@/routing/tabRoute"
+import { useTabRoute } from "@/routing/useTabRoute"
 
 const GraphTab = lazy(() => import("@/components/tabs/GraphTab").then((module) => ({ default: module.GraphTab })))
 const TreeTab = lazy(() => import("@/components/tabs/TreeTab").then((module) => ({ default: module.TreeTab })))
 
-const TABS = [
+const TABS: { id: TabId; icon: typeof PencilRulerIcon }[] = [
   { id: "problem", icon: PencilRulerIcon },
   { id: "graph", icon: NetworkIcon },
   { id: "solve", icon: PlayIcon },
   { id: "compare", icon: ListChecksIcon },
   { id: "tree", icon: BinaryIcon },
-] as const
+]
 
 export function AppShell() {
   const { m } = useI18n()
   const { problem, dispatch } = useProblem()
+  const { tab, openTab } = useTabRoute()
   const problemText = useMemo(() => problemToText(problem), [problem])
   const [settings, setSettings] = useState(DEFAULT_SOLVE_SETTINGS)
   const [lastRun, setLastRun] = useState<RunRecord | null>(null)
@@ -44,7 +47,7 @@ export function AppShell() {
           <h1 className="text-2xl font-semibold sm:text-3xl">{m.app.title}</h1>
           <p className="mt-1 max-w-2xl text-pretty text-muted-foreground">{m.app.subtitle}</p>
         </div>
-        <Tabs defaultValue="problem">
+        <Tabs value={tab} onValueChange={(value) => openTab(value as TabId)}>
           <div className="-mx-4 overflow-x-auto overflow-y-hidden px-4 pb-1.5 [scrollbar-width:none] sm:mx-0 sm:px-0">
             <TabsList variant="line" className="w-max">
               {TABS.map(({ id, icon: Icon }) => (
