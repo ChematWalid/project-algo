@@ -1,71 +1,62 @@
 import { Trash2Icon } from "lucide-react"
-import { toast } from "sonner"
 
 import { ClausePickers, SIDE_LABEL } from "@/components/editor/ClausePickers"
+import { ClauseSentences } from "@/components/editor/ClauseSentences"
 import { FormulaInput } from "@/components/editor/FormulaInput"
+import { FormulaPreview } from "@/components/editor/FormulaPreview"
 import { WishPointsInput } from "@/components/editor/WishPointsInput"
 import { Button } from "@/components/ui/button"
-import type { ClauseSides } from "@/domain/clauseFormula"
+import { formatFormula, type ClauseSides } from "@/domain/clauseFormula"
 import type { ClauseInputMode, ClauseItem, ClauseKind, WishItem } from "@/domain/problem"
-import { describeClause } from "@/i18n/describeClause"
+import type { RuleGroup } from "@/domain/ruleGroups"
 import { useI18n } from "@/i18n/I18nProvider"
 import { format } from "@/i18n/locales"
 import type { ProblemAction } from "@/state/problemReducer"
 
 type ClauseRowProps = {
   kind: ClauseKind
-  clause: ClauseItem | WishItem
+  group: RuleGroup
   number: number
   serviceNames: string[]
   mode: ClauseInputMode
   dispatch: (action: ProblemAction) => void
 }
 
-function isWish(clause: ClauseItem | WishItem): clause is WishItem {
+function isWish(clause: ClauseItem): clause is WishItem {
   return "points" in clause
 }
 
-export function ClauseRow({ kind, clause, number, serviceNames, mode, dispatch }: ClauseRowProps) {
+export function ClauseRow({ kind, group, number, serviceNames, mode, dispatch }: ClauseRowProps) {
   const { m } = useI18n()
-  const update = (changes: Partial<WishItem>) => dispatch({ type: "updateClause", kind, clause: { ...clause, ...changes } })
-  const splitRule = (parts: ClauseSides[]) => {
-    dispatch({ type: "splitRule", id: clause.id, parts })
-    toast.success(format(m.formula.splitDone, { count: parts.length }))
-  }
+  const [first] = group.clauses
+  const formula = group.formula ?? formatFormula(first)
+  const update = (changes: Partial<WishItem>) => dispatch({ type: "updateClause", kind, clause: { ...first, ...changes } })
+  const changeFormula = (typed: string, clauses: ClauseSides[]) =>
+    kind === "rules" ? dispatch({ type: "setRuleFormula", id: group.id, formula: typed, parts: clauses }) : update(clauses[0])
   const removeLabel = format(kind === "rules" ? m.editor.removeRule : m.editor.removeWish, { number })
+  const points = isWish(first) && <WishPointsInput points={first.points} number={number} onChange={(value) => update({ points: value })} />
 
   return (
     <li className="grid gap-2 py-3">
-      <div className="flex items-center gap-2">
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">#{number}</span>
-        <p className="min-w-0 flex-1 truncate text-sm font-medium" title={describeClause(m, clause)}>
-          {describeClause(m, clause)}
-        </p>
-        <Button variant="ghost" size="icon-sm" aria-label={removeLabel} onClick={() => dispatch({ type: "removeClause", kind, id: clause.id })}>
+      <div className="flex items-start gap-2">
+        <span className="pt-0.5 font-mono text-xs text-muted-foreground tabular-nums">#{number}</span>
+        <ClauseSentences clauses={group.clauses} />
+        <Button variant="ghost" size="icon-sm" aria-label={removeLabel} onClick={() => dispatch({ type: "removeClause", kind, id: group.id })}>
           <Trash2Icon aria-hidden />
         </Button>
       </div>
-      {mode === "formula" ? (
-        <div className={`grid items-start gap-2 ${isWish(clause) ? "grid-cols-[1fr_4.5rem] sm:grid-cols-[1fr_5.5rem]" : ""}`}>
-          <FormulaInput
-            clause={clause}
-            serviceNames={serviceNames}
-            canSplit={kind === "rules"}
-            label={`${m.formula.label} · #${number}`}
-            onChange={(sides) => update(sides)}
-            onSplit={splitRule}
-          />
-          {isWish(clause) && <WishPointsInput points={clause.points} number={number} onChange={(points) => update({ points })} />}
+      {mode === "formula" && (
+        <div className={`grid items-start gap-2 ${isWish(first) ? "grid-cols-[1fr_4.5rem] sm:grid-cols-[1fr_5.5rem]" : ""}`}>
+          <FormulaInput value={formula} serviceNames={serviceNames} allowsSeveralClauses={kind === "rules"} label={`${m.formula.label} · #${number}`} onChange={changeFormula} />
+          {points}
         </div>
-      ) : (
-        <div className={`grid items-center gap-x-2 gap-y-2 ${isWish(clause) ? "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr_5.5rem]" : "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr]"}`}>
-          <ClausePickers clause={clause} number={number} serviceNames={serviceNames} update={update} />
-          {isWish(clause) && (
-            <>
-              <span className={`${SIDE_LABEL} sm:hidden`} aria-hidden>{m.editor.points}</span>
-              <WishPointsInput points={clause.points} number={number} onChange={(points) => update({ points })} />
-            </>
-          )}
+      )}
+      {mode === "pickers" && group.clauses.length > 1 && <FormulaPreview formula={formula} />}
+      {mode === "pickers" && group.clauses.length === 1 && (
+        <div className={`grid items-center gap-x-2 gap-y-2 ${isWish(first) ? "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr_5.5rem]" : "grid-cols-[3.25rem_1fr] sm:grid-cols-[2.5rem_1fr_2.5rem_1fr]"}`}>
+          <ClausePickers clause={first} number={number} serviceNames={serviceNames} update={update} />
+          {isWish(first) && <span className={`${SIDE_LABEL} sm:hidden`} aria-hidden>{m.editor.points}</span>}
+          {points}
         </div>
       )}
     </li>

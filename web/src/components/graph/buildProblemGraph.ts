@@ -4,6 +4,7 @@ import { CLAUSE_SIZE, COLUMN_X, SERVICE_SIZE, serviceY, stackNearLinks } from "@
 import type { ClauseKind, ClauseNodeType, ColumnNodeType, ServiceNodeType } from "@/components/graph/graphTypes"
 import { isClauseMet } from "@/domain/clauseStatus"
 import type { ClauseItem, Problem, WishItem } from "@/domain/problem"
+import { groupRules } from "@/domain/ruleGroups"
 
 export type GraphText = {
   serviceLabel: (name: string, cost: number, enabled: boolean | null) => string
@@ -25,14 +26,29 @@ function serviceNodes(problem: Problem, enabled: Set<string> | null, text: Graph
   }))
 }
 
-function clauseGroup(kind: ClauseKind, clauses: (ClauseItem | WishItem)[], problem: Problem, enabled: Set<string> | null, text: GraphText) {
+type ClauseCard = { id: string; clauses: ClauseItem[]; points: number | null }
+
+function ruleCards(rules: ClauseItem[]): ClauseCard[] {
+  return groupRules(rules).map((group) => ({ id: group.id, clauses: group.clauses, points: null }))
+}
+
+function wishCards(wishes: WishItem[]): ClauseCard[] {
+  return wishes.map((wish) => ({ id: wish.id, clauses: [wish], points: wish.points }))
+}
+
+function cardNames(card: ClauseCard): string[] {
+  return [...new Set(card.clauses.flatMap((clause) => [...clause.ifNames, ...clause.thenNames]))]
+}
+
+function clauseGroup(kind: ClauseKind, cards: ClauseCard[], problem: Problem, enabled: Set<string> | null, text: GraphText) {
   const rowOf = new Map(problem.services.map((service, index) => [service.name, serviceY(index)]))
-  const names = (clause: ClauseItem) => [...new Set([...clause.ifNames, ...clause.thenNames])].filter((name) => rowOf.has(name))
-  const ys = stackNearLinks(clauses.map((clause) => names(clause).map((name) => rowOf.get(name) ?? 0)))
-  const nodes: ClauseNodeType[] = clauses.map((clause, index) => {
-    const data = { kind, sentence: text.describe(clause), points: "points" in clause ? clause.points : null, met: enabled ? isClauseMet(clause, enabled) : null }
+  const names = (card: ClauseCard) => cardNames(card).filter((name) => rowOf.has(name))
+  const ys = stackNearLinks(cards.map((card) => names(card).map((name) => rowOf.get(name) ?? 0)))
+  const nodes: ClauseNodeType[] = cards.map((card, index) => {
+    const met = enabled ? card.clauses.every((clause) => isClauseMet(clause, enabled)) : null
+    const data = { kind, sentence: card.clauses.map(text.describe).join(" · "), points: card.points, met }
     return {
-      id: `${kind}:${clause.id}`,
+      id: `${kind}:${card.id}`,
       type: "clause",
       position: { x: COLUMN_X[kind], y: ys[index] },
       ...CLAUSE_SIZE,
@@ -40,11 +56,11 @@ function clauseGroup(kind: ClauseKind, clauses: (ClauseItem | WishItem)[], probl
       data,
     }
   })
-  const edges: Edge[] = clauses.flatMap((clause) =>
-    names(clause).map((name) => {
-      const clauseNode = `${kind}:${clause.id}`
-      const [source, target] = kind === "rule" ? [clauseNode, serviceId(name)] : [serviceId(name), clauseNode]
-      return { id: `${clauseNode}->${name}`, source, target, className: `edge-${kind}` }
+  const edges: Edge[] = cards.flatMap((card) =>
+    names(card).map((name) => {
+      const cardNode = `${kind}:${card.id}`
+      const [source, target] = kind === "rule" ? [cardNode, serviceId(name)] : [serviceId(name), cardNode]
+      return { id: `${cardNode}->${name}`, source, target, className: `edge-${kind}` }
     }),
   )
   return { nodes, edges }
@@ -65,8 +81,8 @@ function columnNodes(text: GraphText): ColumnNodeType[] {
 }
 
 export function buildProblemGraph(problem: Problem, enabled: Set<string> | null, text: GraphText) {
-  const rules = clauseGroup("rule", problem.rules, problem, enabled, text)
-  const wishes = clauseGroup("wish", problem.wishes, problem, enabled, text)
+  const rules = clauseGroup("rule", ruleCards(problem.rules), problem, enabled, text)
+  const wishes = clauseGroup("wish", wishCards(problem.wishes), problem, enabled, text)
   return {
     nodes: [...columnNodes(text), ...serviceNodes(problem, enabled, text), ...rules.nodes, ...wishes.nodes],
     edges: [...rules.edges, ...wishes.edges],

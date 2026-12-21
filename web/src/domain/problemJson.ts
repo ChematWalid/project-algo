@@ -1,12 +1,13 @@
 import { createId, type ClauseItem, type Problem, type WishItem } from "@/domain/problem"
 
 type JsonClause = { if?: string[]; then?: string[] }
+type JsonRule = JsonClause & { formula?: string }
 type JsonWish = JsonClause & { points: number }
 
 export type ProblemJson = {
   budget: number
   services: Record<string, number>
-  rules: JsonClause[]
+  rules: JsonRule[]
   wishes: JsonWish[]
 }
 
@@ -19,11 +20,15 @@ function clauseToJson(clause: ClauseItem): JsonClause {
   return json
 }
 
+function ruleToJson(rule: ClauseItem): JsonRule {
+  return rule.formula === undefined ? clauseToJson(rule) : { ...clauseToJson(rule), formula: rule.formula }
+}
+
 export function problemToJson(problem: Problem): ProblemJson {
   return {
     budget: problem.budget,
     services: Object.fromEntries(problem.services.map((service) => [service.name, service.cost])),
-    rules: problem.rules.map(clauseToJson),
+    rules: problem.rules.map(ruleToJson),
     wishes: problem.wishes.map((wish) => ({ ...clauseToJson(wish), points: wish.points })),
   }
 }
@@ -62,6 +67,14 @@ function readClause(value: unknown, where: string): ClauseItem {
   return { id: createId(), ifNames: readNames(value.if, `"if" of ${where}`), thenNames: readNames(value.then, `"then" of ${where}`) }
 }
 
+function readRule(value: unknown, where: string): ClauseItem {
+  const clause = readClause(value, where)
+  const formula = isRecord(value) ? value.formula : undefined
+  if (formula === undefined) return clause
+  if (typeof formula !== "string") throw new Error(`the formula of ${where} must be text`)
+  return { ...clause, formula }
+}
+
 function readWish(value: unknown, where: string): WishItem {
   const clause = readClause(value, where)
   const points = isRecord(value) ? value.points : undefined
@@ -79,7 +92,7 @@ function readProblem(root: unknown): Problem {
   return {
     budget: readNumber(root.budget, "the budget"),
     services,
-    rules: readList(root, "rules").map((rule, index) => readClause(rule, `rule ${index + 1}`)),
+    rules: readList(root, "rules").map((rule, index) => readRule(rule, `rule ${index + 1}`)),
     wishes: readList(root, "wishes").map((wish, index) => readWish(wish, `wish ${index + 1}`)),
   }
 }

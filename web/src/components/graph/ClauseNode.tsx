@@ -44,7 +44,7 @@ export function ClauseNode({ data }: NodeProps<ClauseNodeType>) {
         )}
         {data.met !== null && <Status kind={data.kind} met={data.met} />}
       </div>
-      <p className="line-clamp-2 text-xs leading-snug">{data.sentence}</p>
+      <p className="line-clamp-2 text-xs leading-snug" title={data.sentence}>{data.sentence}</p>
       {isRule && <Handle type="source" position={Position.Right} className={HIDDEN_HANDLE} />}
     </div>
   )

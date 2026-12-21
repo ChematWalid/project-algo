@@ -76,8 +76,8 @@ export const en = {
     placeholder: "(S1 | S2) & S3 -> S4",
     hint: "! not · & and · | or · -> then · ( ) group. Example: (S1 | S2) & S3 -> S4",
     suggestions: "Matching services",
-    splitHint: "This makes {count} rules. Press Enter to add them.",
-    splitDone: "Split into {count} rules.",
+    keptAsOne: "Kept as one rule made of {count} clauses.",
+    editInFormula: "This rule is made of several clauses. Switch to Formula to edit it.",
     errors: {
       empty: "Type a formula, for example S1 -> S2.",
       missingName: "A service name is missing.",

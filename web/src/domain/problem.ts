@@ -8,6 +8,7 @@ export type ClauseItem = {
   id: string
   ifNames: string[]
   thenNames: string[]
+  formula?: string
 }
 
 export type ClauseInputMode = "pickers" | "formula"

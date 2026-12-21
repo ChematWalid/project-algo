@@ -78,8 +78,8 @@ export const fr: Messages = {
     placeholder: "(S1 | S2) & S3 -> S4",
     hint: "! non · & et · | ou · -> alors · ( ) groupe. Exemple : (S1 | S2) & S3 -> S4",
     suggestions: "Services correspondants",
-    splitHint: "Cela donne {count} règles. Appuyez sur Entrée pour les ajouter.",
-    splitDone: "Découpée en {count} règles.",
+    keptAsOne: "Gardée comme une seule règle faite de {count} clauses.",
+    editInFormula: "Cette règle est faite de plusieurs clauses. Passez en mode Formule pour la modifier.",
     errors: {
       empty: "Saisissez une formule, par exemple S1 -> S2.",
       missingName: "Il manque un nom de service.",

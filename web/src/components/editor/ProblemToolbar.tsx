@@ -3,6 +3,7 @@ import { ArrowRightIcon } from "lucide-react"
 import { LoadActions } from "@/components/editor/LoadActions"
 import { Button } from "@/components/ui/button"
 import type { Problem } from "@/domain/problem"
+import { groupRules } from "@/domain/ruleGroups"
 import { useI18n } from "@/i18n/I18nProvider"
 import { format } from "@/i18n/locales"
 
@@ -12,7 +13,7 @@ export function ProblemToolbar({ problem, onLoad, onFile, onSolve }: ProblemTool
   const { m, number } = useI18n()
   const summary = format(m.editor.summaryCount, {
     services: number(problem.services.length),
-    rules: number(problem.rules.length),
+    rules: number(groupRules(problem.rules).length),
     wishes: number(problem.wishes.length),
     budget: number(problem.budget),
   })

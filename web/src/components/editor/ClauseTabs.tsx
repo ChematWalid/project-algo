@@ -4,6 +4,7 @@ import { InputModeToggle } from "@/components/editor/InputModeToggle"
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { ClauseInputMode, ClauseKind, Problem } from "@/domain/problem"
+import { groupRules } from "@/domain/ruleGroups"
 import { useI18n } from "@/i18n/I18nProvider"
 import { useSavedChoice } from "@/lib/useSavedChoice"
 import type { ProblemAction } from "@/state/problemReducer"
@@ -17,7 +18,7 @@ export function ClauseTabs({ problem, dispatch }: ClauseTabsProps) {
   const { m, number } = useI18n()
   const [kind, chooseKind] = useSavedChoice("rsd-clause-tab", KINDS, "rules")
   const [mode, chooseMode] = useSavedChoice("rsd-clause-input", MODES, "pickers")
-  const count = (shown: ClauseKind) => (shown === "rules" ? problem.rules : problem.wishes).length
+  const count = (shown: ClauseKind) => (shown === "rules" ? groupRules(problem.rules) : problem.wishes).length
   const label = (shown: ClauseKind) => (shown === "rules" ? m.editor.rules : m.editor.wishes)
 
   return (

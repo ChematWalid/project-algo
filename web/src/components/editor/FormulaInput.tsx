@@ -8,12 +8,11 @@ import type { ClauseSides } from "@/domain/clauseFormula"
 import { useI18n } from "@/i18n/I18nProvider"
 
 type FormulaInputProps = {
-  clause: ClauseSides
+  value: string
   serviceNames: string[]
-  canSplit: boolean
+  allowsSeveralClauses: boolean
   label: string
-  onChange: (clause: ClauseSides) => void
-  onSplit: (parts: ClauseSides[]) => void
+  onChange: (formula: string, clauses: ClauseSides[]) => void
 }
 
 export function FormulaInput({ label, ...draftOptions }: FormulaInputProps) {
@@ -43,7 +42,6 @@ export function FormulaInput({ label, ...draftOptions }: FormulaInputProps) {
         className="font-mono"
         onFocus={draft.startEditing}
         onChange={(event) => draft.edit(event.target.value)}
-        onKeyDown={(event) => event.key === "Enter" && draft.confirmSplit()}
       />
       <FormulaHelp id={helpId} status={draft.status} editing={draft.editing} />
       <FormulaSuggestions names={draft.suggestions} onPick={pickSuggestion} />
