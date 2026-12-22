@@ -35,3 +35,11 @@ Johnson
 ---
 Before EVERY decision , for each undecided service , it estimates the average points with it ON and with it OFF (pretending the rest is decided by coin flips , 1/2 each) , divides the gain by the extra cost (including what it forces) , and decides the service with the best deal
 [[Johnson]]
+
+---
+Website
+--
+---
+the same C++ code compiled to WebAssembly , so it runs in the browser : edit a problem (or upload the JSON) , see it as a graph , solve it , compare all the algorithms , and play the [[Branch And Bound]] search tree step by step (up to 10 services)
+
+https://chematwalid.github.io/project-algo/

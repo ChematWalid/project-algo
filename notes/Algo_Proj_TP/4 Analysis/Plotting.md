@@ -56,7 +56,7 @@ at 1000 services : greedy 14 ms , johnson 29 s
 
 left : average gap to the optimum , only where an exact algorithm found it (up to 40 services , and 1 instance at 50)
 - johnson : 0 to 7% from the best
-- greedy : up to 27% from the best , and it found NOTHING on 2 instances that had a solution
+- greedy : up to 27% from the best , and it found NOTHING on 2 instances that had a solution (the chart counts them as a 100% gap , without them its worst average is 14%)
 
 right : % of instances where they found an answer
 - from 50 services , the exact algorithms (almost) never finish , so we DON'T KNOW if every instance has a solution

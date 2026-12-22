@@ -13,7 +13,8 @@
 		{"id":"greedy","type":"file","file":"3 Heuristics/Greedy.md","x":70,"y":290,"width":300,"height":190},
 		{"id":"johnson","type":"file","file":"3 Heuristics/Johnson.md","x":460,"y":290,"width":300,"height":190},
 		{"id":"perf","type":"file","file":"4 Analysis/Performance and Complexity.md","x":-790,"y":850,"width":300,"height":190},
-		{"id":"plot","type":"file","file":"4 Analysis/Plotting.md","x":-400,"y":850,"width":300,"height":190}
+		{"id":"plot","type":"file","file":"4 Analysis/Plotting.md","x":-400,"y":850,"width":300,"height":190},
+		{"id":"web","type":"text","text":"Website (web/)\n\nthe same C++ solver in the browser\n\nhttps://chematwalid.github.io/project-algo/","x":460,"y":-300,"width":340,"height":190}
 	],
 	"edges":[
 		{"id":"e1","fromNode":"algo","fromSide":"bottom","toNode":"input","toSide":"top","label":"1. read the instance"},
@@ -27,6 +28,7 @@
 		{"id":"e10","fromNode":"johnson","fromSide":"bottom","toNode":"bnbJ","toSide":"right","label":"its score = starting best"},
 		{"id":"e12","fromNode":"gHeur","fromSide":"bottom","toNode":"gAnalysis","toSide":"top","label":"time + gap to the best"},
 		{"id":"e2","fromNode":"input","fromSide":"left","toNode":"gExact","toSide":"top","label":"2. solve exactly"},
-		{"id":"e11","fromNode":"gExact","fromSide":"bottom","toNode":"gAnalysis","toSide":"top","label":"counters + time"}
+		{"id":"e11","fromNode":"gExact","fromSide":"bottom","toNode":"gAnalysis","toSide":"top","label":"counters + time"},
+		{"id":"e13","fromNode":"input","fromSide":"right","toNode":"web","toSide":"left","label":"same JSON"}
 	]
 }

@@ -1,28 +1,33 @@
 
 ```cpp
-void search(std::size_t decidedCount, long long cost) { //search for the best solution(like the recursive one except it stops early if it's hopeless)
+void search(std::size_t decidedCount, long long cost, int parentNode) { //search for the best solution(like the recursive one except it stops early if it's hopeless)
 	++best_.counters.visited;
+	const int node = addTreeNode(decidedCount, cost, parentNode);
 	if (cost > instance_.budget) {
 		++best_.counters.prunedByBudget;
+		setOutcome(node, NodeOutcome::PrunedByBudget);
 		return;
 	}
 	if (breaksARule()) { // breaks a rule so it's hopeless to continue
 		++best_.counters.prunedByRules;
+		setOutcome(node, NodeOutcome::PrunedByRules);
 		return;
 	}
 	if (best_.found && highestReachablePoints(cost) <= best_.points) { //can't beat the best so far, so it's hopeless to continue
 		++best_.counters.prunedByBound;
+		setOutcome(node, NodeOutcome::PrunedByBound);
 		return;
 	}
 	if (decidedCount == configuration_.size()) { //reached a leaf , record the solution
 		recordSolution(cost); // this works because the previous checks ensure that this is valid and the new best so far
-		return;               //because if it isn't then highestReachablePoints(cost) <= best_.points would return
+		setOutcome(node, NodeOutcome::NewBest); //because if it isn't then highestReachablePoints(cost) <= best_.points would return
+		return;
 	}
 
 	configuration_[decidedCount] = Choice::Enabled;
-	search(decidedCount + 1, cost + instance_.services[decidedCount].cost);
+	search(decidedCount + 1, cost + instance_.services[decidedCount].cost, node);
 	configuration_[decidedCount] = Choice::Disabled;
-	search(decidedCount + 1, cost);
+	search(decidedCount + 1, cost, node);
 	configuration_[decidedCount] = Choice::Undecided;
 }
 ```
@@ -38,6 +43,7 @@ that means that either this is the first VALID solution found (even with 0 point
 ```cpp
 if (best_.found && highestReachablePoints(cost) <= best_.points) { //can't beat the best so far, so it's hopeless to continue
 	++best_.counters.prunedByBound;
+	setOutcome(node, NodeOutcome::PrunedByBound);
 	return;
 }
 ```
@@ -55,3 +61,10 @@ we also add the
 ```
 
 for [[Plotting]] and [[Performance and Complexity]]
+
+---
+addTreeNode , setOutcome and parentNode
+---
+
+these are for drawing the search tree on the website , they save each node (its parent , cost , points , ceiling) and what happened to it (explored , pruned by budget / rule / bound , new best)
+the normal bnb has no tree to fill (nullptr) , so they do nothing and the search is the same

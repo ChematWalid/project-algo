@@ -57,6 +57,32 @@ a Wish is a clause with a reward (points to get)
 
 Instance is a list of services, a budget , a list of Clauses (hard rules) and a list of wishes
 
+---
+if / then in the JSON
+---
+
+in the JSON , a clause is written with "if" and "then" , and parseClause turns them into literals :
+
+```cpp
+for (int service : parseNames(object, "if", positions, location)) {
+    clause.push_back({service, false});
+}
+for (int service : parseNames(object, "then", positions, location)) {
+    clause.push_back({service, true});
+}
+```
+
+"if" => NOT X (enabled = false) , "then" => X (enabled = true) , because A => B is the same as NOT A OR B
+
+| JSON                                    | Clause              |
+| --------------------------------------- | ------------------- |
+| {"if": ["VPN"], "then": ["Firewall"]}   | NOT VPN OR Firewall |
+| {"then": ["X1", "X2"]}                  | X1 OR X2            |
+| {"if": ["A", "B"]}                      | NOT A OR NOT B (can't both be on) |
+
+the algorithms only see the literals , the if / then is gone after reading
+
+a rule can also have a "formula" (text) , the website uses it to show many clauses as one rule , and the solver ignores it
 
 ---
 After reading the instance 

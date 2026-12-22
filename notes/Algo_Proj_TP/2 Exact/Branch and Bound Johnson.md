@@ -3,13 +3,15 @@ It's the same [[Branch And Bound]] , but it doesn't start with an empty best , i
 ```cpp
 Result solveBranchAndBound(const Instance& instance) {
     const Result noSolutionYet;
-    return BranchAndBound(instance, noSolutionYet).solve();
+    return BranchAndBound(instance, noSolutionYet, nullptr).solve();
 }
 
 Result solveBranchAndBoundFromJohnson(const Instance& instance) {
-    return BranchAndBound(instance, solveJohnson(instance)).solve();
+    return BranchAndBound(instance, solveJohnson(instance), nullptr).solve();
 }
 ```
+
+(nullptr = don't save the search tree , only the website needs it)
 
 it does NOT continue from where johnson stopped , it starts again from the ROOT , it just already knows that Johnson's score (13 in the example) is possible , so the bound check can prune from the very first node :
 
@@ -49,4 +51,4 @@ It's still exact
 Why it doesn't save much on big instances
 ---
 
-on 30 services it only saved about 5% of the nodes , a good start only helps if the ceiling is TIGHT (close to the real best) , ours is loose : it counts every wish that could still be satisfied ALONE , even if they can't all fit in the budget together
+on 30 services it only saved about 19% of the nodes (between 12% and 28% depending on the instance) , a good start only helps if the ceiling is TIGHT (close to the real best) , ours is loose : it counts every wish that could still be satisfied ALONE , even if they can't all fit in the budget together
