@@ -15,7 +15,7 @@
 \definecolor{opt}{RGB}{255,224,178}
 \definecolor{bad}{RGB}{236,236,236}
 \lstset{basicstyle=\ttfamily\small,frame=single,framerule=0.3pt,rulecolor=\color{black!40},
-        backgroundcolor=\color{black!3},xleftmargin=0pt,breaklines=true,columns=fullflexible}
+        backgroundcolor=\color{black!3},xleftmargin=0pt,breaklines=true,columns=fullflexible,keepspaces=true}
 
 \theoremstyle{plain}\newtheorem{lemma}{Lemma}
 \theoremstyle{definition}\newtheorem{definition}{Definition}
@@ -27,10 +27,10 @@
 \newcommand{\en}{A}              % set of enabled services
 \newcommand{\cs}{c}              % cost function
 
-\title{\textbf{RSD\_C2 --- Secure Configuration under a Budget}\\[3pt]
+\title{\textbf{RSD\_C2: Secure Configuration under a Budget}\\[3pt]
        \large Mathematical model (weighted partial Max-SAT)}
-\author{Algorithmique avanc\'ee et complexit\'e --- TP 2026--2027\\
-        Universit\'e Blida~1 --- Master RSD}
+\author{Algorithmique avanc\'ee et complexit\'e, TP 2026--2027\\
+        Universit\'e Blida~1, Master RSD}
 \date{3 December 2026}
 
 \begin{document}
@@ -42,8 +42,8 @@ An administrator chooses which security services and protections to enable on a 
 Each service \emph{costs} money and the total spent must stay within a \emph{budget}.
 Some choices are \emph{mandatory rules} (for instance ``the VPN needs a firewall'') and others
 are only \emph{wishes}, each worth a number of points when it is satisfied.
-The goal is to enable the set of services that earns the \textbf{most wish points}
-while \textbf{obeying every rule} and \textbf{never exceeding the budget}.
+The goal is to enable the set of services that earns the most wish points while obeying every rule and
+staying within the budget.
 
 \section{Data (input)}
 \begin{itemize}[leftmargin=1.4em]
@@ -150,22 +150,29 @@ $2^n$ assignments. The decision version (needed for the complexity study) adds a
 ``is there $x\in X$ with $\mathrm{W}(x)\ge K$?''.
 
 \section{Representation in the program}
-Variables are numbered $1,\dots,n$; a literal is a signed integer ($+i$ for $x_i$, $-i$ for $\lnot x_i$);
-a clause is a list of integers; the costs form an array. For example:
+A literal is stored as a pair (service number, enabled or not): $x_i$ is $(i,\text{true})$ and $\lnot x_i$ is
+$(i,\text{false})$. In the code the services are numbered from $0$, so $x_1$ is service~$0$. A clause is a list of literals.
 \begin{lstlisting}
-services : 1=FW  2=VPN  3=IDS  4=Backup
-cost     : [60, 40, 70, 35]        budget B = 130
-hard     : [ [-2, 1] ]             # VPN => FW   =  (not x2 or x1)
-soft     : [ ([2],12), ([3],8), ([4],5) ]   # (clause, weight)
+struct Literal { int service; bool enabled; };
+using Clause = std::vector<Literal>;
+
+services : 0=FW  1=VPN  2=IDS  3=Backup
+cost     : 60    40     70     35            budget = 130
+rules    : [ (1,false), (0,true) ]           VPN => FW  =  (not x2 or x1)
+wishes   : [ (1,true) ] 12    [ (2,true) ] 8    [ (3,true) ] 5
 \end{lstlisting}
-The same instance as a JSON file for the web application:
+The C++ program and the website read the same instance from a JSON file:
 \begin{lstlisting}
-{ "services": [ {"id":1,"name":"FW","cost":60},  {"id":2,"name":"VPN","cost":40},
-                {"id":3,"name":"IDS","cost":70}, {"id":4,"name":"Backup","cost":35} ],
-  "budget": 130,
-  "hard":   [ [-2, 1] ],
-  "soft":   [ {"clause":[2],"weight":12}, {"clause":[3],"weight":8}, {"clause":[4],"weight":5} ] }
+{ "budget": 130,
+  "services": { "FW": 60, "VPN": 40, "IDS": 70, "Backup": 35 },
+  "rules":  [ { "if": ["VPN"], "then": ["FW"] } ],
+  "wishes": [ { "then": ["VPN"], "points": 12 },
+              { "then": ["IDS"], "points": 8 },
+              { "then": ["Backup"], "points": 5 } ] }
 \end{lstlisting}
+The names under \texttt{if} are the negated literals of the clause and the names under \texttt{then} are the positive
+ones, because $(a\land b)\Rightarrow(c\lor d)$ is the clause $(\lnot a\lor\lnot b\lor c\lor d)$. Either list can be left
+out: \texttt{\{"then":\ ["A", "B"]\}} is $(x_A\lor x_B)$ and \texttt{\{"if":\ ["A", "B"]\}} is $(\lnot x_A\lor\lnot x_B)$.
 
 \section{Worked example}\label{sec:example}
 Four services and a budget $B=130$:

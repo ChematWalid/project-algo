@@ -50,10 +50,10 @@
   nt/.style={font=\scriptsize,align=center,text width=2.0cm}
 }
 
-\title{\textbf{RSD\_C2 --- Exact Algorithm}\\[3pt]
+\title{\textbf{RSD\_C2: Exact Algorithm}\\[3pt]
        \large Branch and Bound on a binary search tree}
-\author{Algorithmique avanc\'ee et complexit\'e --- TP 2026--2027\\
-        Universit\'e Blida~1 --- Master RSD}
+\author{Algorithmique avanc\'ee et complexit\'e, TP 2026--2027\\
+        Universit\'e Blida~1, Master RSD}
 \date{3 December 2026}
 
 \begin{document}
@@ -74,15 +74,13 @@ A node at level $k<n$ has two children:
 \end{itemize}
 A leaf (level $n$) is a complete configuration, and a root-to-leaf path is the list of left/right decisions that
 produces it. Along a path the program accumulates the \emph{cost} $C(a)=\sum_{i\le k,\ a_i=1}\cs_i$ and can evaluate
-which clauses are satisfied, falsified or still open. The full tree has $2^{n+1}-1$ nodes, so visiting all of it is
-hopeless for large $n$; Branch and Bound visits it depth-first and \emph{prunes} the branches that cannot contain a
+which clauses are satisfied, falsified or still open. The full tree has $2^{n+1}-1$ nodes, which is too
+many to visit for large $n$; Branch and Bound visits it depth-first and \emph{prunes} the branches that cannot contain a
 better valid configuration.
 
 \paragraph{Branching rule.}
 \begin{itemize}[leftmargin=1.4em]
-  \item \emph{Which variable:} a fixed order $x_1,x_2,\dots,x_n$. In practice the services are renumbered beforehand so that
-        the most constrained ones come first (most occurrences in clauses, ties broken by larger cost), because
-        deciding them early triggers pruning early.
+  \item \emph{Which variable:} a fixed order $x_1,x_2,\dots,x_n$, the order of the services in the instance file.
   \item \emph{Which value first:} $1$ (enabled), then $0$. Wishes usually ask for services to be enabled, so this order
         tends to reach a good solution quickly, and a good incumbent prunes more. The order never affects
         correctness, only the number of nodes.
@@ -92,12 +90,12 @@ better valid configuration.
 Let $a$ be a node and let $\best$ be the score of the best valid configuration found so far ($\best=-1$ if none).
 A node is pruned as soon as one of the following rules applies.
 \begin{description}[leftmargin=1.4em,style=nextline]
-  \item[P1 --- budget.] If $C(a)>B$, prune.\\
+  \item[P1 (budget).] If $C(a)>B$, prune.\\
     \emph{Justification:} costs are nonnegative, so every completion of $a$ costs at least $C(a)>B$; no valid
     configuration lies below. By Lemma~1 of the model document this is the same as falsifying a budget clause $\beta_F$.
-  \item[P2 --- rule violated.] If some hard clause $h\in H$ has \emph{all} its literals false under $a$, prune.\\
+  \item[P2 (rule violated).] If some hard clause $h\in H$ has \emph{all} its literals false under $a$, prune.\\
     \emph{Justification:} the literals of $h$ are already fixed and false, so no completion can satisfy $h$.
-  \item[P3 --- bound.] If $\UB(a)\le\best$, prune.\\
+  \item[P3 (bound).] If $\UB(a)\le\best$, prune.\\
     \emph{Justification:} $\UB(a)$ is an upper bound on the score of every valid completion of $a$ (Lemma~\ref{lem:ub}
     below), so no completion can score more than the best configuration already known.
 \end{description}
@@ -346,13 +344,21 @@ Node & Level & Assignment & $C$ & $\UB$ & $\best$ before & Decision\\
 \end{center}
 {\small In the ``Assignment'' column \texttt{*} means ``not decided yet''.}
 
+\section{Starting from a heuristic solution}
+The program has a second version, \texttt{bnb-johnson}. It first runs the Johnson heuristic and, if that finds a valid
+configuration, starts with $x^*$ and $\best$ set to this configuration and its score, so P3 can prune from the root.
+The result is still optimal: the starting $x^*$ is valid, and the proof above only needs $\best$ to be the score of a valid
+configuration and never decrease. If the heuristic finds nothing, the search is the same as before.
+
+On the worked example Johnson already finds the score $13$, and the search visits $7$ nodes instead of \nVisited{}.
+
 \section{Possible improvements}
 \begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Variable order:} renumber the services so that the most constrained ones come first (most occurrences in
+        clauses, ties broken by larger cost), because deciding them early triggers pruning early.
   \item \textbf{Unit propagation (DPLL style):} when a hard clause has all literals false except one undecided one, set that
         variable immediately. In the example, deciding $x_1=0$ would force $x_2=0$ (rule $\mathrm{VPN}\Rightarrow\mathrm{FW}$)
-        and node~11 would never be created.
-  \item \textbf{Better initial incumbent:} start with $\best$ equal to the score of a heuristic solution instead of $-1$, so
-        P3 prunes from the very first node.
+        and node~11 would never be created. The two heuristics already do this.
   \item \textbf{Tighter bound:} for instance bound the open wishes by a fractional knapsack on the remaining budget.
 \end{itemize}
 
