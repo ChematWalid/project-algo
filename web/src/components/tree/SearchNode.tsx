@@ -12,7 +12,7 @@ export function SearchNode({ data }: NodeProps<SearchNodeType>) {
       className={cn(
         "flex h-[76px] w-[156px] flex-col justify-center rounded-lg border px-2.5 shadow-card",
         OUTCOME_CLASSES[data.outcome],
-        data.current && "ring-2 ring-ring ring-offset-2 ring-offset-background",
+        data.current && "ring-3 ring-foreground ring-offset-3 ring-offset-background",
       )}
     >
       <Handle type="target" position={Position.Top} className="!size-1 !border-0 !bg-transparent" />
